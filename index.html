@@ -1,1 +1,1104 @@
-<!DOCTYPE html><html lang='zh-CN'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover'><meta name='theme-color' content='#62758a'><meta name='apple-mobile-web-app-capable' content='yes'><meta name='mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'><meta name='apple-mobile-web-app-title' content='课程表'><meta name='color-scheme' content='dark'><link rel='preload' as='image' href='https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MlNpbWQPlosK8mxKRy1cQ7itnnc'><link rel='apple-touch-icon' href='https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EOIAbWWMnoB0l4x0b59c9sA0nih'><link rel='apple-touch-startup-image' href='https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P9bVbl5SkoNl5Rx26UUcTAbjnwb'><title>我的课程表</title><link rel='stylesheet' href='https://aka.doubaocdn.com/s/H664q8lqzn'></head><body><div class='lock-screen' id='lockScreen'><div class='lock-card'><div class='lock-icon'>🔒</div><h2>课程表已加密</h2><p>输入密码后在本机解密<br>公开网页中不保存课程明文</p><input class='lock-input' id='unlockPwd' type='password' autocomplete='current-password' placeholder='输入课表密码'><label class='lock-remember'><input id='rememberPwd' type='checkbox' checked>在这台设备上记住密码</label><button class='lock-btn' id='unlockBtn' type='button'>解锁课表</button><div class='lock-error' id='unlockError'></div></div></div><div id='splash'></div><div class='bgwall'><img src='https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MlNpbWQPlosK8mxKRy1cQ7itnnc' alt=''><i class='shade'></i></div><div class='blobs'></div><div class='app'><header><div class='brand'>MY TIMETABLE</div><div class='wt-row'><h1 class='wt-title'>我的课程表<span class='dot'></span></h1><div class='wt-card' id='wtCard'><div class='wt-sk' id='wtSk'></div><div class='wt-main' id='wtMain' hidden><span id='wtEmoji'></span><span id='wtText'></span><span id='wtTip'></span></div></div></div><div class='meta'><span class='chip'><span class='led'></span><span id='clock'>--:--</span></span><span class='chip' id='todayChip'>--</span><span class='chip' id='weekChip'><button class='chip-sel' id='weekBtn'>--</button></span><span class='chip' id='nextChip'>--</span></div></header><main><div class='scrollbox' id='scrollbox'><div class='grid' id='grid'></div></div><div class='week-bar' id='weekBar'><button class='bar-btn side' id='rbtn'>↻</button><button class='bar-btn' id='wPrev'>‹</button><div class='bar-track' id='wTrack' role='slider' aria-label='切换周数' aria-valuemin='1' aria-valuemax='20' aria-valuenow='1'><div class='bar-marks'></div><div class='bar-fill' id='wFill'></div><div class='bar-knob' id='wKnob'><span class='bar-badge' id='wBadge'>第1周</span></div></div><button class='bar-btn' id='wNext'>›</button><button class='bar-btn side' id='fab'>＋</button></div></main></div><div class='modal' id='modal'><div class='mask' id='mask'></div><div class='box'><h3><span class='swatch' id='mSwatch'></span><span id='mTitle'>课程</span></h3><div class='field'><input id='mName'></div><div class='field'><input id='mRoom'></div><div class='field'><input id='mTeacher'></div><div class='field'><input id='mWeeks'></div><div class='row'><button class='btn danger' id='mDelete'>删除</button><button class='btn primary' id='mSave'>保存</button></div></div></div><div class='modal' id='hgModal'><button id='hgCancel'>取消</button><button id='hgClear'>清除</button><button id='hgImport'>导入</button><input type='file' id='hgImg'><textarea id='hgText'></textarea></div><div class='toast' id='toast'></div><script src='https://aka.doubaocdn.com/s/fiHRdqc8vt'></script></body></html>
+<!DOCTYPE html><html lang="zh-CN" style="background:#0a0e19"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#0a0e19"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="课程表"><meta name="theme-color" content="#0a0e19"><link rel="preload" as="image" href="https://aka.doubaocdn.com/s/4jfEzuopsp"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="https://aka.doubaocdn.com/s/YOx1GKjr82"><link rel="apple-touch-icon" sizes="180x180" href="https://aka.doubaocdn.com/s/YOx1GKjr82"><!-- iOS PWA 启动屏：深色壁纸+logo，替代默认白屏 --><link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3)" href="https://aka.doubaocdn.com/s/MDHD5aaioP"><link rel="apple-touch-startup-image" media="screen and (device-width: 412px) and (device-height: 892px) and (-webkit-device-pixel-ratio: 3)" href="https://aka.doubaocdn.com/s/E6D8sVFQQU"><link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3)" href="https://aka.doubaocdn.com/s/5ucCmZ9KHk"><link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)" href="https://aka.doubaocdn.com/s/NYqMDtJwhw"><link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="https://aka.doubaocdn.com/s/bBW4YbgS3F"><link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" href="https://aka.doubaocdn.com/s/bBW4YbgS3F"><link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="https://aka.doubaocdn.com/s/LdRewJygdI"><link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" href="https://aka.doubaocdn.com/s/TDg04bzvZu"><link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" href="https://aka.doubaocdn.com/s/UHIQr4tgPC"><link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" href="https://aka.doubaocdn.com/s/W7s79dt41z"><link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="https://aka.doubaocdn.com/s/9KvQ2Lez8K"><link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)" href="https://aka.doubaocdn.com/s/SrxWUGLDfL"><link rel="apple-touch-startup-image" href="https://aka.doubaocdn.com/s/AyaKJVvJx2"><title>我的课程表</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230c4a6e%27/%3E%3Crect x=%2712%27 y=%2716%27 width=%2740%27 height=%2736%27 rx=%276%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27/%3E%3Cpath d=%27M22 9v10M42 9v10M12 28h40%27 stroke=%27white%27 stroke-width=%273.5%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M26 38l5 5 9-11%27 stroke=%27%2338bdf8%27 stroke-width=%274.5%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#0a0e19;--txt:#eef2ff;--muted:#8b93a7;--accent:#38bdf8;--ease:cubic-bezier(.2,.7,.3,1);
+--glass-edge-soft:1px solid rgba(255,255,255,.12);
+}
+@property --rx{syntax:'<angle>';initial-value:0deg;inherits:false}
+@property --ry{syntax:'<angle>';initial-value:0deg;inherits:false}
+html{min-height:100%;min-height:-webkit-fill-available;min-height:100dvh;background:#0a0e19 url(https://aka.doubaocdn.com/s/4jfEzuopsp) center/cover no-repeat}
+body{min-height:100%;min-height:-webkit-fill-available;min-height:100dvh;background:url(https://aka.doubaocdn.com/s/4jfEzuopsp) center/cover no-repeat}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+color:var(--txt);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+/* 背景光斑（同电脑版） */
+.bgwall{position:fixed;inset:0;bottom:calc(-1 * env(safe-area-inset-bottom,0px));z-index:0;overflow:hidden;pointer-events:none;background:#0a0e19}
+/* 背景静态壁纸：雨景水珠玻璃图 */
+.bgwall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0a0e19;filter:none}
+.bgwall .shade{position:absolute;inset:0;
+background:transparent}
+.blobs{display:none}
+.blob{position:absolute;border-radius:50%;filter:blur(72px);mix-blend-mode:screen;will-change:transform}
+.b1{width:380px;height:380px;left:6%;top:8%;background:radial-gradient(circle,#38bdf8,#818cf8 42%,transparent 70%);opacity:.6;animation:blobFloat 24s ease-in-out infinite alternate}
+.b2{width:330px;height:330px;right:4%;top:26%;background:radial-gradient(circle,#38bdf8,#818cf8 48%,transparent 72%);opacity:.55;animation:blobFloat 30s ease-in-out infinite alternate-reverse}
+.b3{width:280px;height:280px;left:16%;bottom:4%;background:radial-gradient(circle,#f472b6,#c084fc 52%,transparent 74%);opacity:.5;animation:blobFloat 36s ease-in-out infinite alternate}
+.b4{width:250px;height:250px;right:22%;bottom:14%;background:radial-gradient(circle,#fbbf24,#fb923c 52%,transparent 74%);opacity:.4;animation:blobFloat 28s ease-in-out infinite alternate-reverse}
+@keyframes blobFloat{
+0%{transform:translate3d(0,0,0) scale(1)}
+50%{transform:translate3d(34px,-26px,0) scale(1.1)}
+100%{transform:translate3d(-24px,20px,0) scale(.94)}
+}
+/* 背景 */
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg::before,.bg::after{content:"";position:absolute;border-radius:50%;filter:blur(80px);opacity:.4;animation:float 16s ease-in-out infinite alternate}
+.bg::before{width:360px;height:360px;left:-120px;top:6%;background:radial-gradient(circle,#0d3b2c,transparent 65%)}
+.bg::after{width:320px;height:320px;right:-110px;top:46%;background:radial-gradient(circle,#1e2a5a,transparent 65%);animation-delay:-7s}
+@keyframes float{from{transform:translateY(0) scale(1)}to{transform:translateY(-30px) scale(1.07)}}
+.app{position:relative;z-index:1;min-height:100%;min-height:-webkit-fill-available;min-height:100dvh;display:flex;flex-direction:column;
+padding:max(10px,env(safe-area-inset-top)) 0 max(6px,env(safe-area-inset-bottom))}
+/* 头部 */
+header{padding:calc(6px + env(safe-area-inset-top,0px)) 16px 8px}
+.brand{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:.22em;color:var(--accent)}
+.brand svg{width:14px;height:14px}
+h1{font-size:19px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:8px;margin-top:3px;}
+h1 .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2.2s infinite}
+/* ===== 天气卡片（wt-）===== */
+.wt-row{display:flex;align-items:center;justify-content:space-between;min-height:56px;max-height:64px;width:100%}
+.wt-row h1{flex-shrink:0;white-space:nowrap;margin-top:0}
+.wt-card{flex:1;min-width:0;margin-left:12px;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;
+backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);border-radius:14px;
+box-shadow:0 2px 12px rgba(0,0,0,.12);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);
+padding:7px 10px;cursor:pointer}
+.wt-main{display:flex;align-items:center;gap:6px;min-width:0;width:100%;white-space:nowrap}
+.wt-emoji{flex-shrink:0;font-size:15px;line-height:1}
+.wt-text{flex-shrink:0;font-size:13px;font-weight:700;letter-spacing:.2px}
+.wt-tip{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;opacity:.94;text-align:right}
+.wt-sk{width:100%;height:28px;border-radius:9px;
+background:linear-gradient(90deg,rgba(255,255,255,.10) 25%,rgba(255,255,255,.24) 50%,rgba(255,255,255,.10) 75%);
+background-size:200% 100%;animation:wtShimmer 1.2s linear infinite}
+@keyframes wtShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media (max-width:359.98px){
+.wt-row{flex-direction:column;align-items:flex-start;min-height:auto;max-height:none;padding:2px 0}
+.wt-card{width:100%;margin-left:0;margin-top:5px}
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes titleIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes fadeUpIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.brand,h1,.meta,.week-bar,.fab{opacity:1;animation:none}}
+.meta{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.chip{font-size:11.5px;color:#cfe9e2;padding:4px 11px;border-radius:20px;border:var(--glass-edge-soft);
+background:rgba(255,255,255,.05);backdrop-filter:blur(10px);display:inline-flex;align-items:center;gap:6px}
+.chip .led{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.chip-sel{background:transparent;border:none;color:var(--accent);font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;padding:0 2px}
+/* 今日摘要胶囊：醒目，撑满剩余宽度 */
+#nextChip{flex:1 1 100%;justify-content:flex-start;gap:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#nextChip b{color:var(--accent);font-weight:800;font-size:12px}
+#nextChip i{font-style:normal;opacity:.72;font-size:10.5px}
+/* 今天列高亮光带 */
+.head.today{border-color:var(--accent);box-shadow:0 0 0 1px rgba(56,189,248,.55),0 0 16px rgba(56,189,248,.28)}
+/* 放假列灰化 */
+.head.holiday{opacity:.55;filter:grayscale(.6)}
+/* 冲突课小三角 */
+.card.conflict::before{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 13px 13px 0;border-color:transparent #ff5d7a transparent transparent;filter:drop-shadow(0 0 5px rgba(255,93,122,.8));z-index:2}
+/* 网格区 */
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.scrollbox{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 6px}
+.scrollbox::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:64px repeat(7,minmax(102px,1fr));min-width:760px;padding:2px 10px 10px;gap:6px}
+.head{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;
+background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.head .e{font-size:13px;font-weight:700}
+.head .d{font-size:11px;color:rgba(255,255,255,.92);font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8);letter-spacing:.3px}
+.head.today{background:linear-gradient(150deg,rgba(56,189,248,.18),rgba(56,189,248,.10));
+border-color:rgba(56,189,248,.45);box-shadow:0 4px 18px -4px rgba(56,189,248,.25)}
+.head.today .e{color:#a5d8ff}
+.timecol{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 4px;text-align:center}
+.timecol .no{font-size:10.5px;color:var(--accent);font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.timecol .t{font-size:9px;color:#dbe5f8;line-height:1.3;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.cell{min-height:64px;border-radius:14px;padding:5px;display:flex;flex-direction:column;gap:5px;
+background:rgba(255,255,255,.025);border:1px dashed rgba(255,255,255,.08);cursor:pointer;transition:background .2s}
+.cell:active{background:rgba(255,255,255,.06)}
+/* 课程卡片（液态玻璃 + 3D，同电脑版） */
+.card{position:relative;border-radius:13px;padding:7px 8px;overflow:hidden;cursor:pointer;
+background:linear-gradient(155deg, rgba(120,175,255,.5), rgba(120,175,255,.24) 50%, rgba(120,175,255,.4));
+background:linear-gradient(155deg,
+color-mix(in srgb, hsl(var(--h) 85% 70%) 42%, rgba(10,15,30,.18)),
+color-mix(in srgb, hsl(var(--h) 82% 62%) 22%, rgba(10,15,30,.2)) 50%,
+color-mix(in srgb, hsl(var(--h) 80% 66%) 26%, rgba(10,15,30,.18)));
+backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+border:1px solid rgba(255,255,255,.4);
+border:1px solid color-mix(in srgb, hsl(var(--h) 85% 84%) 58%, rgba(255,255,255,.42));
+border-left:3px solid rgba(255,255,255,.72);
+border-left:3px solid color-mix(in srgb, hsl(var(--h) 85% 78%) 90%, #fff);
+box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45), 0 10px 26px -14px rgba(0,0,0,.6);
+transform-style:preserve-3d;
+animation:cardIn .6s var(--ease) both;
+transition:transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s, background .28s, --rx .12s linear, --ry .12s linear}
+.card.fast{animation-duration:.35s}
+@keyframes cardIn{
+0%{opacity:0;transform:translateY(16px) scale(.94)}
+60%{opacity:1}
+78%{transform:translateY(-3px) scale(1.015)}
+100%{opacity:1;transform:none}
+}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+background:radial-gradient(140px 70px at var(--mx,50%) var(--my,0%), rgba(255,255,255,.38), transparent 70%);
+opacity:0;transition:opacity .25s}
+.card::after{content:"";position:absolute;top:-2px;bottom:-2px;width:38%;left:4%;pointer-events:none;z-index:1;
+background:linear-gradient(105deg, transparent, rgba(255,255,255,.34), transparent);
+transform:skewX(-14deg);opacity:.5;transition:opacity .25s, left .25s}
+/* 触屏按压：3D 倾斜 + 光晕 + 扫光 */
+.card.press{transform:perspective(720px) translateY(-2px) scale(1.02) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+border-color:rgba(255,255,255,.55);
+border-color:color-mix(in srgb, hsl(var(--h) 85% 88%) 80%, rgba(255,255,255,.55));
+box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55), 0 16px 38px -16px rgba(0,0,0,.65), 0 0 28px -6px hsl(var(--h) 85% 68% / .6);
+z-index:2}
+.card.press::before{opacity:1}
+.card.press::after{opacity:.9;left:12%}
+.card .cn{font-size:12px;font-weight:700;line-height:1.3;position:relative;z-index:1;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+text-shadow:0 1px 2px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.55)}
+.card .ci{font-size:10px;color:rgba(255,255,255,.8);margin-top:2px;position:relative;z-index:1;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.card .cw{font-size:8.5px;color:rgba(255,255,255,.62);margin-top:1px;position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.75)}
+.card.playing{animation:liveGlow 2.6s ease-in-out infinite}
+@keyframes liveGlow{
+0%,100%{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4), 0 0 0 1px hsl(var(--h) 85% 64% / .5), 0 8px 24px -10px rgba(0,0,0,.55)}
+50%{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55), 0 0 0 1.5px hsl(var(--h) 85% 80% / .95), 0 8px 34px -8px hsl(var(--h) 85% 62% / .65)}
+}
+/* 周次切换：网格轻浮现（同电脑版） */
+.scrollbox.week-switch{animation:weekSwitch .4s var(--ease)}
+@keyframes weekSwitch{from{opacity:.85;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 周次滑动条（液态玻璃胶囊，同电脑版） */
+.week-bar{position:relative;display:flex;align-items:center;gap:12px;margin:10px 14px 14px;padding:10px 12px;
+border-radius:999px;border:1px solid transparent;
+background:transparent;
+-webkit-backdrop-filter:none;backdrop-filter:none;
+box-shadow:none;
+}
+.week-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+background:linear-gradient(115deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.05) 22%, transparent 38%, transparent 66%, rgba(255,255,255,.08) 88%, rgba(255,255,255,.15) 100%)}
+.week-bar::after{content:"";position:absolute;left:18px;right:18px;top:0;height:1.5px;border-radius:2px;pointer-events:none;
+background:linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent);filter:blur(.5px)}
+.bar-btn{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;flex:none;cursor:pointer;color:rgba(255,255,255,.92);
+background:rgba(255,255,255,.14);
+-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+border:1px solid rgba(255,255,255,.32);
+box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -10px 18px -10px rgba(255,255,255,.18), 0 8px 22px -8px rgba(0,0,0,.55);
+transition:all .2s;display:flex;align-items:center;justify-content:center}
+.bar-btn::before{content:"";position:absolute;left:12%;right:12%;top:8%;height:38%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.45),transparent);pointer-events:none}
+.bar-btn svg{width:17px;height:17px}
+.bar-btn:active{color:#fff;border-color:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 0 18px -6px rgba(255,255,255,.5);transform:scale(1.1)}
+.bar-track{position:relative;z-index:1;flex:1;height:34px;cursor:pointer;touch-action:none;outline:none}
+.bar-track::before{content:"";position:absolute;top:50%;height:5px;margin-top:-2.5px;left:0;right:0;border-radius:99px;pointer-events:none;
+background:transparent;
+border:1px solid transparent;box-shadow:none}
+.bar-marks{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:14px;pointer-events:none}
+.bar-marks i{position:absolute;top:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:none}
+.bar-marks i.hot{background:rgba(255,255,255,.85);box-shadow:0 0 6px rgba(255,255,255,.5)}
+.bar-fill{position:absolute;top:50%;height:5px;margin-top:-2.5px;left:0;border-radius:99px;pointer-events:none;width:0;
+background:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
+transition:width .24s cubic-bezier(.22,1,.36,1)}
+.bar-fill::after{content:"";position:absolute;inset:0;border-radius:inherit;
+background:linear-gradient(180deg, rgba(255,255,255,.5), transparent 55%)}
+.bar-knob{position:absolute;top:50%;left:0;margin:-13px 0 0 -13px;width:26px;height:26px;border-radius:50%;cursor:grab;
+background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.75), rgba(255,255,255,.5) 60%, rgba(230,235,245,.4));
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+border:1px solid rgba(255,255,255,.5);
+box-shadow:0 0 0 2px rgba(255,255,255,.15), 0 4px 14px -4px rgba(0,0,0,.5), inset 0 1.5px 0 #fff;
+transition:left .24s cubic-bezier(.22,1,.36,1), transform .15s, box-shadow .2s;touch-action:none;user-select:none}
+.bar-knob.dragging{cursor:grabbing;transform:scale(1.18);box-shadow:0 0 0 4px rgba(255,255,255,.25), 0 0 22px rgba(255,255,255,.6), 0 6px 20px -3px rgba(0,0,0,.65), inset 0 1.5px 0 #fff}
+.bar-knob.smooth-off{transition:transform .1s, box-shadow .2s}
+.week-bar.drag-live{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(255,255,255,.05), 0 18px 50px -18px rgba(0,0,0,.6)}
+.week-bar.drag-live .bar-btn,.week-bar.drag-live #fab,.week-bar.drag-live #rbtn{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important}
+.week-bar.drag-live .bar-knob{-webkit-backdrop-filter:none;backdrop-filter:none;transition:none;box-shadow:none!important}
+.week-bar.drag-live .bar-fill{transition:none}
+.grid.live .card{animation:none!important;transition:none!important;box-shadow:none!important}
+.grid.live .cell{background:rgba(255,255,255,.025)}
+body.dragging .blob,body.dragging .brand,body.dragging .led{animation-play-state:paused!important}
+body.dragging .card{animation:none!important}
+body.dragging .scrollbox{-webkit-backdrop-filter:none;backdrop-filter:none}
+.bar-badge{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:2;
+padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;
+background:rgba(255,255,255,.16);
+-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+border:1px solid rgba(255,255,255,.3);
+box-shadow:0 6px 18px -8px rgba(0,0,0,.5), inset 0 1.5px 0 rgba(255,255,255,.3);
+transition:opacity .2s, transform .2s;font-variant-numeric:tabular-nums}
+.bar-badge.pop{animation:badgePop .34s cubic-bezier(.22,1,.36,1)}
+@keyframes badgePop{0%{transform:translateX(-50%) scale(1)}36%{transform:translateX(-50%) scale(1.18)}100%{transform:translateX(-50%) scale(1)}}
+/* FAB */
+/* 刷新/加号按钮（并入 week-bar，和左右箭头同一行，不悬浮不挡课表） */
+#fab,#rbtn{position:static;width:34px;height:34px;border-radius:50%;cursor:pointer;flex:none;
+display:flex;align-items:center;justify-content:center;transition:transform .25s var(--ease)}
+#fab{background:rgba(255,255,255,.14);
+color:#fff;border:1px solid rgba(255,255,255,.32);
+box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45), 0 8px 22px -8px rgba(0,0,0,.55);
+-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+#rbtn{background:rgba(255,255,255,.14);
+color:#fff;border:1px solid rgba(255,255,255,.32);
+box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45), 0 8px 22px -8px rgba(0,0,0,.55);
+-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+#fab:active{transform:scale(.9) rotate(90deg)}
+#fab svg{width:16px;height:16px}
+#rbtn:active{transform:scale(.9)}
+#rbtn svg{width:16px;height:16px;transition:transform .7s var(--ease)}
+#rbtn.spinning svg{transform:rotate(360deg)}
+#rbtn:active svg{transform:rotate(360deg)}
+/* 智慧工大入口按钮 */
+.hg-btn{flex:none;width:30px;height:30px;border-radius:50%;cursor:pointer;
+display:inline-flex;align-items:center;justify-content:center;
+background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#9be8d2;
+box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.hg-btn svg{width:15px;height:15px}
+.hg-btn:active{transform:scale(.9)}
+.hg-note{font-size:11.5px;color:#cfe9e2;opacity:.8;margin:0 0 10px;line-height:1.5}
+#hgText{width:100%;min-height:120px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);
+border-radius:10px;color:#fff;padding:8px;font-size:12.5px;font-family:inherit;resize:vertical;box-sizing:border-box}
+#hgText:focus{outline:none;border-color:rgba(56,189,248,.5)}
+/* 弹窗 */
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal .mask{position:absolute;inset:0;background:rgba(5,8,14,.5);backdrop-filter:blur(14px);animation:fadeIn .25s both}
+.modal .box{position:relative;width:min(430px,92vw);border-radius:24px;padding:24px;overflow:hidden;
+background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.10));
+backdrop-filter:blur(32px) saturate(180%);-webkit-backdrop-filter:blur(32px) saturate(180%);
+border:1px solid rgba(255,255,255,.35);
+box-shadow:0 30px 80px -24px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.4);
+animation:popIn .35s var(--ease) both}
+@keyframes popIn{0%{opacity:0;transform:scale(.9) translateY(14px)}100%{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}}
+.box h3{font-size:17px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.box .swatch{width:13px;height:13px;border-radius:4px;background:hsl(var(--h,160) 85% 60%)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:5px;letter-spacing:.05em}
+.field input{width:100%;padding:10px 13px;border-radius:13px;border:var(--glass-edge-soft);background:rgba(255,255,255,.10);
+color:var(--txt);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+.box .row{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;padding:12px;border-radius:12px;border:none;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(120deg,var(--accent),#818cf8);color:#082238}
+.btn.ghost{background:rgba(255,255,255,.12);color:var(--txt);border:var(--glass-edge-soft)}
+.btn.danger{background:rgba(244,63,94,.14);color:#fb7185;border:1px solid rgba(244,63,94,.3)}
+/* toast */
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(20px);z-index:60;
+background:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.06));
+backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+border:var(--glass-edge-soft);color:var(--txt);padding:10px 18px;border-radius:14px;font-size:13px;
+opacity:0;pointer-events:none;transition:all .3s var(--ease);box-shadow:0 14px 36px -12px rgba(0,0,0,.7)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 开屏 */
+#splash{display:none!important}
+.sp-zoom{display:flex;flex-direction:column;align-items:center;justify-content:center;
+animation:spZoom 1s cubic-bezier(.2,.7,.3,1) .05s forwards}
+#splash.done{display:none}
+.sp-aura{position:absolute;width:440px;height:440px;border-radius:50%;
+background:radial-gradient(circle, rgba(56,189,248,.15), rgba(56,189,248,.06) 46%, transparent 70%);
+filter:blur(44px);animation:spAura 1.6s ease-in-out infinite alternate}
+@keyframes spAura{from{transform:scale(.92)}to{transform:scale(1.09)}}
+.sp-orbit{position:relative;width:124px;height:124px;margin-bottom:28px;animation:spSpin 1s linear infinite}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+.sp-orbit::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.12);
+border-top-color:rgba(56,189,248,.95);border-right-color:rgba(56,189,248,.6);box-shadow:0 0 24px -4px rgba(56,189,248,.4)}
+.sp-orbit i{position:absolute;width:8px;height:8px;border-radius:50%}
+.sp-orbit i:nth-child(1){top:-3px;left:50%;margin-left:-4px;background:#38bdf8;box-shadow:0 0 10px rgba(56,189,248,.95)}
+.sp-orbit i:nth-child(2){right:-2px;top:50%;margin-top:-4px;background:#38bdf8;box-shadow:0 0 10px rgba(56,189,248,.95)}
+.sp-orbit i:nth-child(3){bottom:-3px;left:50%;margin-left:-4px;background:#818cf8;box-shadow:0 0 10px rgba(129,140,248,.95)}
+.sp-orbit i:nth-child(4){left:-2px;top:50%;margin-top:-4px;background:#38bdf8;box-shadow:0 0 10px rgba(56,189,248,.95)}
+.sp-mark{position:absolute;top:50%;left:50%;width:72px;height:72px;margin:-36px 0 0 -36px;display:flex;align-items:center;justify-content:center;
+color:#eafaf4;animation:spMark .6s ease-in-out infinite alternate}
+@keyframes spMark{from{transform:scale(.96);opacity:.85}to{transform:scale(1.05);opacity:1}}
+.sp-mark svg{width:44px;height:44px;filter:drop-shadow(0 0 16px rgba(56,189,248,.65))}
+.sp-title{font-size:13px;font-weight:800;letter-spacing:.4em;text-indent:.4em;
+background:linear-gradient(100deg,#fff 15%,#9fe8cf 60%,#7cc7f0 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+animation:spText .3s var(--ease) .08s both}
+.sp-sub{font-size:11px;color:#8b93a7;letter-spacing:.3em;text-indent:.3em;margin-top:8px;animation:spText .3s var(--ease) .16s both}
+.sp-dots{display:flex;gap:8px;margin-top:26px}
+.sp-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);animation:spDot 1.2s ease-in-out infinite}
+.sp-dots i:nth-child(2){animation-delay:.18s}
+.sp-dots i:nth-child(3){animation-delay:.36s}
+@keyframes spDot{0%,100%{transform:scale(1);opacity:.35}40%{transform:scale(1.45);opacity:1;background:#38bdf8}}
+@keyframes spText{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spZoom{
+0%{transform:scale(1);opacity:1}
+22%{transform:scale(1.16);opacity:1}
+45%{transform:scale(1.04);opacity:1}
+78%{transform:scale(.94);opacity:.94}
+100%{transform:scale(.82);opacity:0}
+}
+/* ===== 手机窄屏适配：一屏放下完整一周 ===== */
+@media (max-width:560px){
+.grid{grid-template-columns:54px repeat(7,minmax(0,1fr));min-width:0;padding:2px 5px 10px;gap:3px}
+.head{padding:5px 1px;border-radius:10px}
+.head .e{font-size:11px}
+.head .d{font-size:9.5px}
+.timecol{padding:4px 1px}
+.timecol .no{font-size:9.5px;line-height:1.2}
+.timecol .t{font-size:8.5px;line-height:1.25}
+.cell{height:62px;border-radius:10px;padding:3px;gap:2px;display:flex;flex-direction:column;overflow:hidden}
+.cell .card{flex:1 1 0;min-height:0;justify-content:center;transform-style:flat}
+.card{padding:4px 3px;border-radius:9px;border-left-width:2px}
+.card .cn{font-size:9.5px;line-height:1.25}
+.card .ci{font-size:7.5px;margin-top:1px}
+.card .cw{font-size:6.5px;margin-top:1px}
+header{padding:calc(6px + env(safe-area-inset-top,0px)) 10px 7px}
+h1{font-size:17px}
+.meta{margin-top:7px}
+.chip{font-size:10.5px;padding:3px 9px}
+.week-bar{margin:8px 10px 12px;gap:8px;padding:8px 9px}
+.bar-btn{width:34px;height:34px}
+}
+/* 隐藏平台水印兜底 */
+.watermark-hide,[data-custom-element],[class*="watermark" i],[id*="watermark" i]{display:none!important}
+</style></head><body><div id="splash" aria-hidden="true"><div class="sp-zoom"><div class="sp-aura"></div><div class="sp-orbit"><i></i><i></i><i></i><i></i><div class="sp-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M4 10h16M9 4.5V3M15 4.5V3"/><path d="M8.5 14.5l2.2 2.2 4.6-4.6" stroke="#38bdf8"/></svg></div></div><div class="sp-title">我的课程表</div><div class="sp-sub">MY TIMETABLE</div></div></div><div class="bgwall" aria-hidden="true"><img src="https://aka.doubaocdn.com/s/4jfEzuopsp" alt=""><i class="shade"></i></div><div class="blobs" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i></div><div class="app"><header><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 5V3M15 5V3"/></svg>
+      MY TIMETABLE
+    </div><div class="wt-row"><h1 class="wt-title">我的课程表<span class="dot"></span></h1><div class="wt-card" id="wtCard" title="点击切换城市"><div class="wt-sk" id="wtSk"></div><div class="wt-main" id="wtMain" hidden><span class="wt-emoji" id="wtEmoji"></span><span class="wt-text" id="wtText"></span><span class="wt-tip" id="wtTip"></span></div></div></div><div class="meta"><span class="chip"><span class="led"></span><span id="clock">--:--</span></span><span class="chip" id="todayChip">--</span><span class="chip" id="weekChip"><button class="chip-sel" id="weekBtn" type="button">--</button></span><span class="chip" id="nextChip">--</span></div></header><main><div class="scrollbox" id="scrollbox"><div class="grid" id="grid"></div></div><div class="week-bar" id="weekBar"><button class="bar-btn side" id="rbtn" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button><button class="bar-btn" id="wPrev" aria-label="上一周"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="bar-track" id="wTrack" role="slider" aria-label="切换周数" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1"><div class="bar-marks"></div><div class="bar-fill" id="wFill"></div><div class="bar-knob" id="wKnob"><span class="bar-badge" id="wBadge">第1周</span></div></div><button class="bar-btn" id="wNext" aria-label="下一周"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="bar-btn side" id="fab" aria-label="添加课程"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></main></div><div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mask" id="mask"></div><div class="box"><h3><span class="swatch" id="mSwatch"></span><span id="mTitle">课程</span></h3><div class="field"><label>课程名称</label><input id="mName" maxlength="20" placeholder="如：高等数学"></div><div class="field"><label>教室 / 地点</label><input id="mRoom" maxlength="20" placeholder="如：教101"></div><div class="field"><label>教师</label><input id="mTeacher" maxlength="12" placeholder="如：王老师"></div><div class="field"><label>周次（可选，如 1-16周 或 3,5周）</label><input id="mWeeks" maxlength="20" placeholder="留空=每周都有"></div><div class="row"><button class="btn danger" id="mDelete">删除</button><button class="btn primary" id="mSave">保存</button></div></div></div><div class="modal" id="hgModal" role="dialog" aria-modal="true"><div class="modal-card"><h3>智慧工大同步</h3><p class="hg-note">把智慧工大学里的课表复制粘贴到下方，自动解析导入（含实验）。</p><div class="field"><label>学号（仅本地保存，不上传）</label><input id="hgSid" maxlength="20" placeholder="如：2023xxxx"></div><div class="field"><label>① 上传智慧工课表截图</label><input type="file" id="hgImg" accept="image/*"></div><div class="field"><label>② 识别出的文字（可手动修改补全）</label><textarea id="hgText" rows="7" spellcheck="false" placeholder="上传截图后这里会自动识别出文字，或直接粘贴课表文本"></textarea></div><div class="row"><button class="btn danger" id="hgClear">清除导入</button><button class="btn ghost" id="hgCancel">取消</button><button class="btn primary" id="hgImport">解析导入</button></div></div></div><div class="toast" id="toast"></div><script>
+'use strict';
+
+/* ===== 数据 ===== */
+const DAYS=['周一','周二','周三','周四','周五','周六','周日'];
+/* 2026年法定节假日（国务院办公厅安排）：放假当天无课 */
+const HOLIDAYS={
+'2026-09-25':'中秋节','2026-09-26':'中秋节','2026-09-27':'中秋节',
+'2026-10-01':'国庆节','2026-10-02':'国庆节','2026-10-03':'国庆节','2026-10-04':'国庆节',
+'2026-10-05':'国庆节','2026-10-06':'国庆节','2026-10-07':'国庆节'
+};
+/* 调休补班：当天上指定星期的课（0=周一 ... 4=周五） */
+const MAKEUP_WORKDAYS={'2026-09-20':0,'2026-10-10':1};
+const SLOTS=[
+{no:1,name:'第一大节',t:'08:00~09:40',s:8*60,e:9*60+40},
+{no:2,name:'第二大节',t:'10:00~11:40',s:10*60,e:11*60+40},
+{no:3,name:'第三大节',t:'14:00~15:40',s:14*60,e:15*60+40},
+{no:4,name:'第四大节',t:'16:00~17:40',s:16*60,e:17*60+40},
+{no:5,name:'第五大节',t:'19:00~20:40',s:19*60,e:20*60+40}
+];
+const DEFAULT_DATA={
+'0-1':[{name:'线性代数',room:'公共331',teacher:'周耀琼',weeks:'13-16周'}],
+'0-4':[{name:'体育3',room:'公共楼乒乓球场地',teacher:'屠历颖',weeks:'3-5,8-16周'}],
+'1-2':[{name:'机械设计基础',room:'公共307',teacher:'张灵',weeks:'1-13周'}],
+'1-5':[{name:'韩语入门',room:'公共303',teacher:'王庚怡',weeks:'1-16周'}],
+'2-3':[{name:'机械设计基础',room:'公共307',teacher:'张灵',weeks:'1-13周'}],
+'2-4':[{name:'形势与政策',room:'公共102',teacher:'张艳萍',weeks:'12周'},{name:'马克思主义基本原理',room:'计通楼510',teacher:'张艳萍',weeks:'1-11周'}],
+'2-5':[{name:'工程力学',room:'公共204',teacher:'王业顺',weeks:'1-17周'}],
+'3-1':[{name:'形势与政策',room:'公共102',teacher:'张艳萍',weeks:'12周'},{name:'马克思主义基本原理',room:'公共303',teacher:'张艳萍',weeks:'1-10周'}],
+'3-2':[{name:'畅谈中国A',room:'公共308',teacher:'张琳',weeks:'1-12周'}],
+'4-2':[{name:'工程力学',room:'公共303',teacher:'王业顺',weeks:'1-17周'}],
+'4-3':[{name:'线性代数',room:'公共331',teacher:'周耀琼',weeks:'1-16周'}],
+'4-4':[{name:'机械设计基础(实验)',room:'机械楼208',teacher:'',weeks:'6周'},{name:'机械设计基础(实验)',room:'机械楼208',teacher:'',weeks:'9周'}],
+'6-3':[{name:'工程力学(实验)',room:'土木楼114',teacher:'',weeks:'13周'}],
+'6-4':[{name:'工程力学(实验)',room:'实训中心307',teacher:'',weeks:'13周'}]
+};
+const STORE_KEY='timetable_mobile_v1';
+const WEEK1_MON=new Date(2026,8,7); /* 开学日：8/31周一 */
+/* 存储（file:// 下可能受限，做容错） */
+let storeOK=true, data={};
+(function(){ /* 隐藏平台注入的水印（含图标容器，全量移除+定时兜底） */
+const kill=()=>{
+document.querySelectorAll('html [data-custom-element], html [class*="watermark" i], html [id*="watermark" i]').forEach(el=>{
+if(/豆包|doubao|watermark/.test((el.getAttribute('data-custom-element')||'')+' '+(el.className||'')+' '+(el.id||''))) el.remove();
+});
+document.querySelectorAll('body span,body div,body i,body em').forEach(el=>{
+if(el.children.length) return;
+const t=(el.textContent||'').trim();
+if(t && t.length<30 && /豆包工作|豆包生成|由豆包/.test(t)) el.remove();
+});
+};
+kill();
+new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true,attributes:true});
+setInterval(kill,1200);
+})();
+try{ data=JSON.parse(localStorage.getItem(STORE_KEY))||{}; }catch(e){ storeOK=false; data={}; }
+if(Object.keys(data).length===0){ data=JSON.parse(JSON.stringify(DEFAULT_DATA)); save(); }
+function save(){ if(!storeOK) return; try{ localStorage.setItem(STORE_KEY,JSON.stringify(data)); }catch(e){ storeOK=false; } }
+const $=s=>document.querySelector(s);
+const keyOf=(d,s)=>d+'-'+s;
+function autoWeek(){const t=new Date();const diff=Math.floor((t-WEEK1_MON)/86400000/7)+1;return Math.min(20,Math.max(1,diff));}
+function todayIdx(){return (new Date().getDay()+6)%7;}
+function nowMinutes(){const d=new Date();return d.getHours()*60+d.getMinutes();}
+function weekIn(wStr,w){if(!wStr)return true;const parts=String(wStr).replace(/周/g,'').split(/[,，、]/);for(const p of parts){const m=p.match(/^(\d+)(?:-(\d+))?$/);if(!m)continue;const a=+m[1],b=m[2]?+m[2]:a;if(w>=a&&w<=b)return true;}return false;}
+function allCoursesFor(k){
+const seen={}, out=[];
+(data[k]||[]).forEach((c,origIdx)=>{
+const id=c.name+'|'+c.room+'|'+c.teacher+'|'+(c.weeks||'');
+if(seen[id]) return; seen[id]=1;
+out.push({c:c, origIdx:origIdx});
+});
+return out;
+}
+function hueOf(name){let h=0;for(let i=0;i<name.length;i++){h=(h*31+name.charCodeAt(i))>>>0;}return h%360;}
+let curWeek='auto';
+function viewWeek(){return curWeek==='auto'?autoWeek():curWeek;}
+/* ===== 渲染 ===== */
+const grid=$('#grid');
+let firstRender=true;
+function render(fast, live){
+const baseDelay=0;
+if(!firstRender&&!live){
+const sb=$('#scrollbox');
+sb.classList.remove('week-switch'); void sb.offsetWidth; sb.classList.add('week-switch');
+}
+firstRender=false;
+const vw=viewWeek(), today=todayIdx(), curMin=nowMinutes();
+const weekStart=new Date(WEEK1_MON); weekStart.setDate(WEEK1_MON.getDate()+(vw-1)*7);
+let curSlot=-1,nextSlot=-1;
+SLOTS.forEach((s,i)=>{ if(curMin>=s.s&&curMin<=s.e) curSlot=i; });
+if(curSlot<0){ for(let i=0;i<SLOTS.length;i++){ if(curMin<SLOTS[i].s){ nextSlot=i; break; } } }
+/* 每天的放假/补班元数据 */
+const dayMeta=[];
+for(let d=0;d<7;d++){
+const dd=new Date(weekStart); dd.setDate(weekStart.getDate()+d);
+const dk=dd.getFullYear()+'-'+pad2(dd.getMonth()+1)+'-'+pad2(dd.getDate());
+dayMeta.push({hol:HOLIDAYS[dk]||null, mk:MAKEUP_WORKDAYS[dk]!==undefined?MAKEUP_WORKDAYS[dk]:null});
+}
+let html='<div class="head timecol"></div>';
+for(let d=0;d<7;d++){
+const dd=new Date(weekStart); dd.setDate(weekStart.getDate()+d);
+const isToday=d===today&&(curWeek==='auto'||vw===autoWeek());
+const dm=dayMeta[d];
+let label=DAYS[d];
+if(dm.hol) label=DAYS[d]+'·'+(dm.hol==='中秋节'?'中秋':'国庆');
+if(dm.mk!==null) label=DAYS[d]+'·补'+DAYS[dm.mk];
+html+=`<div class="head${isToday?' today':''}${dm.hol?' holiday':''}"><span class="e">${label}</span><span class="d">${dd.getMonth()+1}/${dd.getDate()}</span></div>`;
+}
+for(let i=0;i<SLOTS.length;i++){
+const s=SLOTS[i];
+html+=`<div class="timecol cell" style="cursor:default"><span class="no">${s.name}</span><span class="t">${s.t.replace('~','<br>~')}</span></div>`;
+for(let d=0;d<7;d++){
+const dm=dayMeta[d];
+const effD=dm.mk!==null?dm.mk:d;
+const k=keyOf(effD,i+1);
+const all=dm.hol?[]:allCoursesFor(k);
+html+=`<div class="cell" data-k="${k}">`;
+const onCount=all.filter(it=>weekIn(it.c.weeks,vw)).length;
+all.forEach((it)=>{
+const c=it.c, idx=it.origIdx;
+const on=weekIn(c.weeks,vw);
+const isNow=on&&(i===curSlot)&&(d===today)&&(curWeek==='auto'||vw===autoWeek());
+const tStr=(c.teacher&&c.teacher.trim())?'<div class="ci">'+c.teacher+'</div>':'';
+html+=`<div class="card${isNow?' playing':''}${onCount>=2?' conflict':''}${fast?' fast':''}" data-k="${k}" data-i="${idx}" data-w="${c.weeks||''}" style="--h:${hueOf(c.name)};display:${on?'':'none'};animation-delay:${baseDelay+idx*40}ms"><div class="cn">${c.name}</div><div class="ci">${c.room}</div>
+${tStr}
+${c.weeks?'<div class="cw">'+c.weeks+'</div>':''}
+</div>`;
+});
+html+='</div>';
+}
+}
+grid.classList.toggle('live',!!live);
+grid.innerHTML=html;
+if(live){
+$('#weekChip').querySelector('.chip-sel').textContent=curWeek==='auto'?'本周':('第'+viewWeek()+'周');
+return;
+}
+updateChips();
+syncBar();
+scrollTodayIntoView();
+}
+/* 拖动联动：只切换卡片显隐，不重建页面 */
+function applyWeek(w){
+const ws=new Date(WEEK1_MON); ws.setDate(WEEK1_MON.getDate()+(w-1)*7);
+const cells=grid.querySelectorAll('.grid .cell');
+for(let row=0; row<SLOTS.length; row++){
+for(let d=0; d<7; d++){
+const dd=new Date(ws); dd.setDate(ws.getDate()+d);
+const dk=dd.getFullYear()+'-'+pad2(dd.getMonth()+1)+'-'+pad2(dd.getDate());
+const hol=HOLIDAYS[dk];
+const mk=MAKEUP_WORKDAYS[dk];
+const effD = mk!==undefined?mk:d;
+const expectedK = keyOf(effD,row+1);
+const cell=cells[row*8+d+1];
+if(!cell) continue;
+cell.querySelectorAll('.card').forEach(card=>{
+/* 放假列全隐藏；非本列（补班/正常日映射错）的卡片隐藏；否则按周次显隐 */
+if(hol || card.dataset.k!==expectedK){
+card.style.display='none';
+} else {
+card.style.display=weekIn(card.dataset.w,w)?'':'none';
+}
+});
+}
+}
+}
+/* 头部信息 */
+/* 倒计时文案 */
+function fmtRemain(mins){
+if(mins<0) return '';
+if(mins<60) return '还有'+mins+'分';
+const h=Math.floor(mins/60), m=mins%60;
+return '还有'+h+'小时'+(m?(''+m+'分'):'');
+}
+/* 今日摘要：3秒内知道有没有课/下一节/在哪 */
+function todaySummary(vw, today){
+const now=new Date();
+const todayKey=now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate());
+if(HOLIDAYS[todayKey]) return '<b>今天放假</b> '+HOLIDAYS[todayKey];
+const effToday=MAKEUP_WORKDAYS[todayKey]!==undefined?MAKEUP_WORKDAYS[todayKey]:today;
+const curMin=nowMinutes();
+let curSlot=-1, nextSlot=-1;
+SLOTS.forEach((s,i)=>{
+const list=(data[keyOf(effToday,i+1)]||[]).filter(c=>weekIn(c.weeks,vw));
+if(!list.length) return;
+if(curMin>=s.s&&curMin<=s.e) curSlot=i;
+else if(curSlot<0&&nextSlot<0&&curMin<s.s) nextSlot=i;
+});
+const mk=(c)=>c.name+' · '+(c.room||'');
+if(curSlot>=0){
+const list=(data[keyOf(effToday,curSlot+1)]||[]).filter(c=>weekIn(c.weeks,vw));
+return '<b>上课中</b> '+mk(list[0]);
+}
+if(nextSlot>=0){
+const list=(data[keyOf(effToday,nextSlot+1)]||[]).filter(c=>weekIn(c.weeks,vw));
+const s=SLOTS[nextSlot], mins=s.s-curMin;
+return '<b>'+s.t.slice(0,5)+'</b> '+mk(list[0])+' <i>'+fmtRemain(mins)+'</i>';
+}
+/* 今天无课：往后找第一个有课日（考虑放假/补班） */
+const nowD=new Date();
+for(let off=1; off<=7; off++){
+const dd=new Date(nowD); dd.setDate(nowD.getDate()+off);
+const dk=dd.getFullYear()+'-'+pad2(dd.getMonth()+1)+'-'+pad2(dd.getDate());
+if(HOLIDAYS[dk]) continue;                       /* 放假跳过 */
+const d=dd.getDay(), w=viewWeek()+off;
+const effD=MAKEUP_WORKDAYS[dk]!==undefined?MAKEUP_WORKDAYS[dk]:((d+6)%7);
+for(let si=0; si<SLOTS.length; si++){
+const list=(data[keyOf(effD,si+1)]||[]).filter(c=>weekIn(c.weeks,w));
+if(list.length){
+const dayName=off===1?'明天':DAYS[((d+6)%7)];
+return '<b>今天无课</b> '+dayName+' '+SLOTS[si].t.slice(0,5)+' '+list[0].name;
+}
+}
+}
+return '<b>本周无课</b>';
+}
+function updateChips(){
+const vw=viewWeek(), t=new Date(), today=todayIdx();
+$('#clock').textContent=pad2(t.getHours())+':'+pad2(t.getMinutes());
+$('#todayChip').textContent=(t.getMonth()+1)+'月'+t.getDate()+'日 '+DAYS[today];
+$('#weekChip').querySelector('.chip-sel').textContent=curWeek==='auto'?'本周':('第'+vw+'周');
+$('#nextChip').innerHTML=todaySummary(vw, today);
+}
+function pad2(n){return n<10?'0'+n:''+n;}
+/* 自动把今天列滚动到视口中间 */
+let autoScrolled=false;
+function scrollTodayIntoView(){
+if(autoScrolled) return;
+autoScrolled=true;
+const heads=grid.querySelectorAll('.head');
+const today=todayIdx();
+if(curWeek!=='auto') return;
+const th=heads[today+1];
+if(!th) return;
+setTimeout(()=>{
+const sb=$('#scrollbox');
+const target=th.offsetLeft+th.offsetWidth/2-sb.clientWidth/2;
+sb.scrollLeft=Math.max(0,target);
+},500);
+}
+/* ===== 周次滑动条 ===== */
+function syncBar(){
+const vw=viewWeek();
+const track=$('#wTrack'), fill=$('#wFill'), knob=$('#wKnob');
+const pct=(vw-1)/19*100;
+fill.style.width=pct+'%';
+knob.style.left=pct+'%';
+const badge=$('#wBadge');
+badge.textContent='第'+vw+'周';
+badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
+track.querySelectorAll('.bar-marks i').forEach((m,i)=>m.classList.toggle('hot',i===vw-1));
+track.setAttribute('aria-valuenow',vw);
+}
+function setWeekByPos(clientX){
+const track=$('#wTrack'), r=track.getBoundingClientRect();
+let p=(clientX-r.left)/r.width; p=Math.max(0,Math.min(1,p));
+const w=Math.round(p*19)+1;
+if(w!==viewWeek()){ curWeek=w; render(true); }
+}
+(function(){
+const track=$('#wTrack'), bar=$('#weekBar');
+/* 刻度点（20 周） */
+const marks=document.createElement('div');
+marks.className='bar-marks';
+for(let i=0;i<20;i++){ const m=document.createElement('i'); m.style.left=(i/19*100)+'%'; marks.appendChild(m); }
+track.insertBefore(marks, track.firstChild);
+let trRect=null;
+function rect(){ return trRect||track.getBoundingClientRect(); }
+function rawPctOf(clientX){
+const r=rect();
+let p=(clientX-r.left)/r.width; p=Math.max(0,Math.min(1,p));
+return p*100;
+}
+function weekAtX(clientX){
+const r=rect();
+let p=(clientX-r.left)/r.width; p=Math.max(0,Math.min(1,p));
+return Math.round(p*19)+1;
+}
+function moveBar(w, rawPct){
+const fill=$('#wFill'), knob=$('#wKnob'), badge=$('#wBadge');
+fill.style.width=rawPct+'%';
+knob.style.left=rawPct+'%';
+badge.textContent='第'+w+'周';
+track.querySelectorAll('.bar-marks i').forEach((m,i)=>m.classList.toggle('hot',i===w-1));
+}
+let dragging=false, dragWeek=viewWeek();
+/* 拖动中实时更新表头日期/星期标签（周一~周日名称不变，日期与放假/补班标签随周次变） */
+function updateHeads(w){
+const ws=new Date(WEEK1_MON); ws.setDate(WEEK1_MON.getDate()+(w-1)*7);
+const heads=grid.querySelectorAll('.head');
+for(let d=0;d<7;d++){
+const hd=heads[d+1]; if(!hd) continue;
+const dd=new Date(ws); dd.setDate(ws.getDate()+d);
+const dk=dd.getFullYear()+'-'+pad2(dd.getMonth()+1)+'-'+pad2(dd.getDate());
+const hol=HOLIDAYS[dk]||null, mk=MAKEUP_WORKDAYS[dk]!==undefined?MAKEUP_WORKDAYS[dk]:null;
+let label=DAYS[d];
+if(hol) label=DAYS[d]+'·'+(hol==='中秋节'?'中秋':'国庆');
+if(mk!==null) label=DAYS[d]+'·补'+DAYS[mk];
+const e=hd.querySelector('.e'), dt=hd.querySelector('.d');
+if(e) e.textContent=label;
+if(dt) dt.textContent=dd.getMonth()+1+'/'+dd.getDate();
+hd.classList.toggle('holiday', !!hol);
+}
+}
+/* 每次移动都直接静默重建课表（fast+live 无入场动画），保证任意周次课程都正确，无残留 */
+function onMove(e){
+if(!dragging) return;
+const w=weekAtX(e.clientX);
+dragWeek=w;
+moveBar(w, rawPctOf(e.clientX));
+curWeek=w;
+render(true, true);
+$('#weekChip').querySelector('.chip-sel').textContent='第'+w+'周';
+}
+track.addEventListener('pointerdown',e=>{
+dragging=true; trRect=track.getBoundingClientRect();
+try{ track.setPointerCapture(e.pointerId); }catch(_){}
+$('#wKnob').classList.add('dragging','smooth-off');
+bar.classList.add('drag-live');
+document.body.classList.add('dragging');
+onMove(e);
+});
+/* 移动端快速滑动时 track 捕获可能丢事件：改在 document 层监听，保证逐帧联动 */
+document.addEventListener('pointermove',onMove);
+function endDrag(e){
+if(!dragging) return;
+dragging=false; trRect=null;
+if(e && e.clientX!=null){ onMove(e); }
+$('#wKnob').classList.remove('dragging','smooth-off');
+bar.classList.remove('drag-live');
+document.body.classList.remove('dragging');
+curWeek=dragWeek;
+render(true);   /* 静默重建：补齐放假/补班列的卡片DOM，避免放假周滑动后列空白 */
+grid.querySelectorAll('.card').forEach(c=>{ if(c.style.display!=='none') c.style.animation='none'; });
+updateChips(); updateLive(); syncBar();
+grid.querySelectorAll('.card.playing').forEach(c=>{ c.style.animation=''; });
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+/* iOS 触摸兜底：Safari 快速滑动会合并/丢弃 pointer 事件，touch 事件更可靠 */
+function tX(e){ return (e.touches&&e.touches[0]&&e.touches[0].clientX!=null)?e.touches[0].clientX:((e.changedTouches&&e.changedTouches[0]&&e.changedTouches[0].clientX!=null)?e.changedTouches[0].clientX:null); }
+track.addEventListener('touchstart',e=>{
+const x=tX(e); if(x==null) return;
+if(!dragging){ dragging=true; trRect=track.getBoundingClientRect(); $('#wKnob').classList.add('dragging','smooth-off'); bar.classList.add('drag-live'); document.body.classList.add('dragging'); }
+onMove({clientX:x});
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+if(!dragging) return;
+const x=tX(e); if(x==null) return;
+e.preventDefault();
+onMove({clientX:x});
+},{passive:false});
+document.addEventListener('touchend',e=>{
+if(!dragging) return;
+const x=tX(e); if(x==null) return;
+endDrag({clientX:x});
+},{passive:true});
+})();
+$('#wPrev').addEventListener('click',()=>{ curWeek=Math.max(1,viewWeek()-1); render(); });
+$('#wNext').addEventListener('click',()=>{ curWeek=Math.min(20,viewWeek()+1); render(); });
+$('#weekBtn').addEventListener('click',()=>{ curWeek='auto'; autoScrolled=false; render(); toast(curWeek==='auto'?'已回到本周':''); });
+/* ===== 弹窗编辑 ===== */
+const modal=$('#modal');
+let editKey=null, editIdx=-1;
+function openEditor(k,idx){
+const list=data[k]||[];
+editKey=k; editIdx=idx;
+$('#mTitle').textContent=idx>=0?'编辑课程':'添加课程';
+const c=idx>=0?list[idx]:null;
+$('#mSwatch').style.setProperty('--h',c?hueOf(c.name):160);
+$('#mName').value=c?c.name:'';
+$('#mRoom').value=c?c.room:'';
+$('#mTeacher').value=c?c.teacher:'';
+$('#mWeeks').value=c?c.weeks:'';
+$('#mDelete').style.display=idx>=0?'block':'none';
+modal.classList.add('open');
+setTimeout(()=>$('#mName').focus(),120);
+}
+function closeModal(){ modal.classList.remove('open'); }
+$('#mask').addEventListener('click',closeModal);
+$('#mSave').addEventListener('click',()=>{
+const name=$('#mName').value.trim();
+if(!name){ toast('请输入课程名称'); return; }
+const c={name,room:$('#mRoom').value.trim(),teacher:$('#mTeacher').value.trim(),weeks:$('#mWeeks').value.trim()};
+if(!data[editKey]) data[editKey]=[];
+if(editIdx>=0){ data[editKey][editIdx]=c; toast('已保存'); }
+else{ data[editKey].push(c); toast('已添加'); }
+save(); closeModal(); render();
+});
+$('#mDelete').addEventListener('click',()=>{
+if(editIdx<0) return;
+data[editKey].splice(editIdx,1);
+if(data[editKey].length===0) delete data[editKey];
+save(); closeModal(); render(); toast('已删除');
+});
+grid.addEventListener('click',e=>{
+const card=e.target.closest('.card');
+if(card){ const k=card.dataset.k, i=+card.dataset.i; openEditor(k,i); return; }
+const cell=e.target.closest('.cell');
+if(cell&&cell.dataset.k) openEditor(cell.dataset.k,-1);
+});
+$('#rbtn').addEventListener('click',()=>{
+const b=$('#rbtn');
+if(b.classList.contains('spinning')) return;
+b.classList.add('spinning');
+try{ reimportHg(); }catch(e){ console.error('hg reload',e); }  /* 重新解析上次粘贴的课表 */
+render();
+try{ wtRefresh(); }catch(e){ console.error(e); }
+setTimeout(()=>{ b.classList.remove('spinning'); },700);
+});
+$('#fab').addEventListener('click',()=>{
+const vw=viewWeek(), today=todayIdx();
+/* 默认今天第一个空格 */
+let target=null;
+for(let i=0;i<SLOTS.length;i++){ const k=keyOf(today,i+1); if(!data[k]||data[k].length===0){ target=k; break; } }
+if(!target) target=keyOf(today,1);
+openEditor(target,-1);
+});
+/* ===== 智慧工大同步（粘贴课表文本自动解析） ===== */
+const HG_KEY='timetable_hg_text';
+/* 解析一行课表文本 → {day,slot,name,room,teacher,weeks} */
+function parseHgLine(line){
+const tokens=line.split(/[\s\t]+/).filter(Boolean);
+let day=-1, slot=-1, weeks='', room='', teacher='', name='';
+for(const t of tokens){
+const dm=t.match(/周([一二三四五六日天])/);
+if(dm){ day='一二三四五六日天'.indexOf(dm[1])%7; continue; }
+const wm=t.match(/^(\d+(?:[-~—–](?:\d+))?(?:[,，]\s*\d+(?:[-~—–]\d+)?)*)周?$/);
+if(wm){ weeks=wm[1].replace(/[~—–]/g,'-')+'周'; continue; }
+const sm=t.match(/第?\s*(\d+)\s*(?:[-~—–]\s*(\d+))?\s*节/);
+if(sm){
+const a=parseInt(sm[1]);
+slot=Math.ceil(a/2); /* 1-2节→大节1, 3-4→2, 5-6→3, 7-8→4, 9-10→5 */
+continue;
+}
+if(/楼|室|号|馆|场|厅|房|中心|实训|机械|土木|计通|公共|科教|理工|文综|阶|教[0-9]|公[0-9]/.test(t)){ room=t; continue; }
+if(/老师|教授|讲师|副教授/.test(t)){ teacher=t; continue; }
+/* 周次兜底：任何含数字且以周结尾 */
+if(/^\d+[\d,，\-~—–]*周$/.test(t) && !weeks){ weeks=t; continue; }
+if(!name) name=t;
+}
+if(day>=0 && slot>0 && name) return {day,slot,name,room,teacher,weeks};
+return null;
+}
+/* 把文本解析后合并进 data（清掉上次导入的 hg 课） */
+function applyHgText(text){
+/* 清掉上次导入的课 */
+for(const k of Object.keys(data)){
+data[k]=data[k].filter(c=>c.src!=='hg');
+if(!data[k].length) delete data[k];
+}
+let added=0;
+for(const line of text.split(/\n+/)){
+const m=parseHgLine(line.trim());
+if(!m) continue;
+const k=keyOf(m.day,m.slot);
+if(!data[k]) data[k]=[];
+/* 去重：同名同学期不重复加 */
+const dup=data[k].some(c=>c.name===m.name && c.room===m.room);
+if(!dup){
+data[k].push({name:m.name,room:m.room,teacher:m.teacher,weeks:m.weeks||'',src:'hg'});
+added++;
+}
+}
+save();
+return added;
+}
+/* 刷新时：重新解析 localStorage 里上次存的文本 */
+function reimportHg(){
+let txt='';
+try{ txt=localStorage.getItem(HG_KEY)||''; }catch(e){}
+if(!txt) return;
+applyHgText(txt);
+}
+const hgModal=$('#hgModal');
+$('#hgCancel').addEventListener('click',()=>hgModal.classList.remove('show'));
+hgModal.addEventListener('click',e=>{ if(e.target===hgModal) hgModal.classList.remove('show'); });
+$('#hgClear').addEventListener('click',()=>{
+/* 清掉所有 src='hg' 的导入课，并删除存的文本 */
+for(const k of Object.keys(data)){
+data[k]=data[k].filter(c=>c.src!=='hg');
+if(!data[k].length) delete data[k];
+}
+try{ localStorage.removeItem(HG_KEY); }catch(e){}
+save(); render();
+$('#hgText').value='';
+hgModal.classList.remove('show');
+toast('已清除导入课程');
+});
+$('#hgImport').addEventListener('click',()=>{
+const txt=$('#hgText').value.trim();
+if(!txt){ toast('请先粘贴课表文本'); return; }
+try{ localStorage.setItem(HG_KEY, txt); }catch(e){}
+const n=applyHgText(txt);
+render();
+hgModal.classList.remove('show');
+toast('已导入 '+n+' 条课程');
+});
+/* 截图 OCR 识别（tesseract 懒加载，不阻塞首屏） */
+let tesseractPromise=null;
+function loadTesseract(){
+if(window.Tesseract) return Promise.resolve(window.Tesseract);
+if(tesseractPromise) return tesseractPromise;
+tesseractPromise=new Promise((res,rej)=>{
+const s=document.createElement('script');
+s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+s.onload=()=>res(window.Tesseract);
+s.onerror=()=>rej(new Error('识别库加载失败'));
+document.head.appendChild(s);
+});
+return tesseractPromise;
+}
+$('#hgImg').addEventListener('change', async e=>{
+const f=e.target.files && e.target.files[0];
+if(!f) return;
+const ta=$('#hgText');
+ta.value='正在加载识别引擎…';
+try{
+const T=await loadTesseract();
+ta.value='正在识别课表文字（首次需加载中文识别库，约10MB）…';
+const {data}=await T.recognize(f,'chi_sim',{
+logger:m=>{ if(m.status==='recognizing text') ta.value='识别中… '+Math.round(m.progress*100)+'%'; }
+});
+ta.value=data.text.trim();
+toast('识别完成，检查后点导入');
+}catch(err){
+console.error(err);
+ta.value='';
+toast('识别失败，请手动粘贴');
+}
+});
+/* toast */
+let toastTimer=null;
+function toast(msg){
+const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+}
+/* ===== 注册 Service Worker（秒开缓存，立即注册不等加载完）===== */
+if('serviceWorker' in navigator){
+  Promise.resolve().catch(()=>{});
+}
+/* ===== 初始化 ===== */
+render();
+$('#weekBar').addEventListener('click',e=>{ if(e.target.closest('.bar-btn')) return; });
+/* 时钟每秒更新：只更新时间与上课中高亮，避免整表重渲染 */
+function updateLive(){
+if(document.body.classList.contains('dragging')) return;
+const vw=viewWeek(), today=todayIdx(), curMin=nowMinutes();
+let curSlot=-1;
+SLOTS.forEach((s,i)=>{ if(curMin>=s.s&&curMin<=s.e) curSlot=i; });
+const isTodayWeek=(curWeek==='auto'||vw===autoWeek());
+grid.querySelectorAll('.card').forEach(card=>{
+const k=card.dataset.k; if(!k) return;
+const parts=k.split('-'), d=+parts[0], slot=+parts[1];
+const should=d===today&&slot-1===curSlot&&isTodayWeek;
+card.classList.toggle('playing',should);
+});
+}
+setInterval(()=>{
+const now=new Date();
+const h=document.getElementById('clock');
+if(h) h.textContent=pad2(now.getHours())+':'+pad2(now.getMinutes());
+if(now.getSeconds()===0){ updateLive(); updateChips(); }
+},1000);
+/* ===== 卡片 3D 触屏倾斜 + 光晕（同电脑版 hover 效果） ===== */
+(function(){
+if('ontouchstart' in window) return;
+let card=null, pid=null, sb=null, sl0=0, st0=0;
+function tiltAt(e){
+const r=card.getBoundingClientRect();
+const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+card.style.setProperty('--mx',(px*100)+'%');
+card.style.setProperty('--my',(py*100)+'%');
+card.style.setProperty('--rx',((.5-py)*6).toFixed(2)+'deg');
+card.style.setProperty('--ry',((px-.5)*6).toFixed(2)+'deg');
+card.classList.add('press');
+}
+function release(){
+if(!card) return;
+card.classList.remove('press');
+card.style.setProperty('--rx','0deg'); card.style.setProperty('--ry','0deg');
+card=null; pid=null;
+}
+document.addEventListener('pointerdown',e=>{
+const c=e.target.closest('.card');
+if(!c) return;
+card=c; pid=e.pointerId;
+sb=$('#scrollbox');
+sl0=sb.scrollLeft; st0=sb.scrollTop;
+tiltAt(e);
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+if(!card||e.pointerId!==pid) return;
+if(sb && (sb.scrollLeft!==sl0 || sb.scrollTop!==st0)){ release(); return; }
+tiltAt(e);
+},{passive:true});
+document.addEventListener('pointerup',e=>{ if(card&&e.pointerId===pid) release(); },{passive:true});
+document.addEventListener('pointercancel',e=>{ if(card&&e.pointerId===pid) release(); },{passive:true});
+})();
+/* ===== 天气卡片（Open-Meteo 免费免Key）===== */
+const MOCK_MODE = false; /* ★ false = 真实接口（Open-Meteo 实时天气） */
+const WT_LOCATION = '株洲';
+const WT_CACHE_KEY = 'wt_cache_v1';
+const WT_CITY_KEY = 'wt_city_v1';
+const WT_CACHE_TTL = 30 * 60 * 1000; /* 缓存30分钟 */
+const WT_TIMEOUT = 9000;
+let wtCity = WT_LOCATION;
+try{ const c = localStorage.getItem(WT_CITY_KEY); if(c) wtCity = c; }catch(e){}
+let wtCache = null;
+/* 1. 判断白天（6:00-18:00） */
+function isDaytime(){
+const h = new Date().getHours();
+return h >= 6 && h < 18;
+}
+/* 2. 天气代码映射（昼夜区分） */
+function wmoToChinese(code){
+const day = isDaytime();
+const map = {
+0:  {text:'晴',        icon: day ? '☀️' : '🌙'},
+1:  {text:'晴间多云',  icon: day ? '🌤️' : '☁️'},
+2:  {text:'多云',      icon: '⛅'},
+3:  {text:'阴',        icon: '☁️'},
+45: {text:'雾',        icon: '🌫️'},
+48: {text:'雾凇',      icon: '🌫️'},
+51: {text:'小毛毛雨',  icon: '🌦️'},
+53: {text:'中毛毛雨',  icon: '🌦️'},
+55: {text:'密毛毛雨',  icon: '🌧️'},
+61: {text:'小雨',      icon: '🌧️'},
+63: {text:'中雨',      icon: '🌧️'},
+65: {text:'大雨',      icon: '🌧️'},
+80: {text:'阵雨',      icon: '🌦️'},
+95: {text:'雷雨',      icon: '⛈️'}
+};
+return map[code] || {text:'未知', icon:'❓'};
+}
+/* 3. 按温度生成提示文案（含夜间） */
+function getWeatherTip(temp){
+const isNight = !isDaytime();
+if(temp >= 35) return isNight ? '深夜依然闷热，注意防暑' : '天气炎热，注意防暑降温';
+if(temp >= 30) return isNight ? '夜晚微热，适合散步' : '气温较高，户外活动注意补水';
+if(temp >= 20) return isNight ? '夜晚温度适宜，好梦' : '温度适宜，出门刚刚好 😊';
+if(temp >= 10) return isNight ? '夜晚有些凉，早点休息' : '天气凉爽，适宜出行';
+return isNight ? '深夜寒冷，注意保暖' : '天气寒冷，注意添衣保暖';
+}
+function wtFetchTimeout(url, ms){
+const ctl = new AbortController();
+const timer = setTimeout(()=>ctl.abort(), ms);
+return fetch(url, {signal:ctl.signal}).finally(()=>clearTimeout(timer));
+}
+function wtRender(d){
+document.getElementById('wtSk').hidden = true;
+const main = document.getElementById('wtMain');
+main.hidden = false;
+document.getElementById('wtEmoji').textContent = d.icon;
+document.getElementById('wtText').textContent = d.temp + '° ' + d.text;
+document.getElementById('wtTip').textContent = d.tip || '';
+document.getElementById('wtCard').title = (d.city||'') + ' · 点击切换城市';
+}
+/* 城市名 → 经纬度（Open-Meteo 地理编码，免Key） */
+async function wtGeocodeCity(city){
+const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=zh&format=json';
+const r = await wtFetchTimeout(url, WT_TIMEOUT);
+const j = await r.json();
+if(j && j.results && j.results[0]) return {lat:j.results[0].latitude, lon:j.results[0].longitude};
+return null;
+}
+/* 英文天气 → 中文 + emoji（wttr.in 备用源用） */
+function wtEnToCn(en){
+const s=(en||'').toLowerCase();
+if(s.includes('thunder')) return {text:'雷雨', icon:'⛈️'};
+if(s.includes('snow')) return s.includes('heavy')?{text:'大雪', icon:'❄️'}:(s.includes('light')||s.includes('patch'))?{text:'小雪', icon:'🌨️'}:{text:'中雪', icon:'❄️'};
+if(s.includes('drizzle')) return {text:'毛毛雨', icon:'🌦️'};
+if(s.includes('rain')) return (s.includes('heavy')||s.includes('torrent'))?{text:'大雨', icon:'🌧️'}:(s.includes('light')||s.includes('patch')||s.includes('shower'))?{text:'阵雨', icon:'🌦️'}:{text:'中雨', icon:'🌧️'};
+if(s.includes('fog')||s.includes('mist')||s.includes('haze')) return {text:'雾', icon:'🌫️'};
+if(s.includes('overcast')||s.includes('cloudy')) return {text:'多云', icon:'⛅'};
+if(s.includes('sunny')||s.includes('clear')) return {text:'晴', icon:isDaytime()?'☀️':'🌙'};
+return {text:en||'未知', icon:'🌡️'};
+}
+/* 拉取实时天气（主源 Open-Meteo） */
+async function wtFetchNow(lat, lon){
+const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current_weather=true';
+const r = await wtFetchTimeout(url, WT_TIMEOUT);
+const j = await r.json();
+if(j && j.current_weather){
+const temp = Math.round(j.current_weather.temperature);
+const w = wmoToChinese(j.current_weather.weathercode);
+return {ok:true, icon:w.icon, temp:temp, text:w.text, tip:getWeatherTip(temp)};
+}
+throw new Error('open-meteo ' + (j && j.reason));
+}
+/* 备用源 wttr.in（免Key，Open-Meteo 不可达时降级） */
+async function wtFetchFallback(lat, lon){
+const url = 'https://wttr.in/' + lat + ',' + lon + '?format=j1';
+const r = await wtFetchTimeout(url, WT_TIMEOUT);
+const j = await r.json();
+const cc = j && j.current_condition && j.current_condition[0];
+if(cc && cc.temp_C !== undefined){
+const temp = Math.round(parseFloat(cc.temp_C));
+const desc = (cc.weatherDesc && cc.weatherDesc[0] && cc.weatherDesc[0].value) || '';
+const w = wtEnToCn(desc);
+return {ok:true, icon:w.icon, temp:temp, text:w.text, tip:getWeatherTip(temp)};
+}
+throw new Error('wttr fail');
+}
+/* 主流程：MOCK → 定位（失败降级株洲）→ 拉取 */
+async function wtRefresh(cityOverride){
+const sk = document.getElementById('wtSk'), main = document.getElementById('wtMain');
+sk.hidden = false; main.hidden = true;
+if(MOCK_MODE){
+wtRender({icon:'☀️', temp:26, text:'晴', tip:'温度适宜，出门刚好 😊', city:'株洲'});
+return;
+}
+let city = cityOverride || wtCity;
+let lat = null, lon = null, cityShown = city;
+if(navigator.geolocation && navigator.geolocation.getCurrentPosition){
+try{
+/* 竞争超时：部分环境（含PWA）getCurrentPosition 可能永不回调，必须强制降级 */
+const pos = await Promise.race([
+new Promise((res, rej)=>navigator.geolocation.getCurrentPosition(res, rej, {timeout:2500, maximumAge:600000})),
+new Promise(res=>setTimeout(()=>res(null), 2500))
+]);
+if(pos && pos.coords){ lat = pos.coords.latitude; lon = pos.coords.longitude; cityShown = '当前位置'; }
+}catch(e){}
+}
+if(lat === null){
+const g = await wtGeocodeCity(city);
+if(!g){ wtRender({icon:'⏳', temp:'–', text:'天气暂不可用', tip:'', city:city}); return; }
+lat = g.lat; lon = g.lon;
+}
+let d = null;
+try{
+d = await wtFetchNow(lat, lon);
+}catch(e){
+try{ d = await wtFetchFallback(lat, lon); }catch(e2){ d = null; }
+}
+if(d){
+d.city = cityShown;
+wtCache = d;
+try{ localStorage.setItem(WT_CACHE_KEY, JSON.stringify(Object.assign({ts:Date.now()}, d))); }catch(e){}
+wtRender(d);
+}else{
+if(wtCache) wtRender(wtCache);
+else wtRender({icon:'⏳', temp:'–', text:'天气暂不可用', tip:'', city:cityShown});
+}
+}
+(async function wtInit(){
+const card = document.getElementById('wtCard');
+if(!card) return;
+let cache = null;
+try{ cache = JSON.parse(localStorage.getItem(WT_CACHE_KEY) || 'null'); }catch(e){}
+if(cache && cache.ts && Date.now() - cache.ts < WT_CACHE_TTL){
+wtRender(cache);
+wtCache = cache;
+} else {
+await wtRefresh();
+}
+card.addEventListener('click', ()=>{
+if(MOCK_MODE) return;
+const c = prompt('切换城市（输入城市名，留空取消）', wtCity);
+if(c && c.trim()){
+wtCity = c.trim();
+try{ localStorage.setItem(WT_CITY_KEY, wtCity); }catch(e){}
+wtRefresh(wtCity);
+}
+});
+})();
+/* 背景为静态壁纸，无动画 */
+</script></body></html>
