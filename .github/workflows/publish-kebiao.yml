@@ -17,7 +17,7 @@ jobs:
       - name: Fetch timetable
         run: |
           mkdir -p kebiao
-          curl -sSL -A "Mozilla/5.0" https://aka.doubaocdn.com/s/cl41gQD0w9 -o kebiao/index.html
+          curl -sSL --http1.1 -A "Mozilla/5.0" https://aka.doubaocdn.com/s/Wv1a2DGgph -o kebiao/index.html
           ls -l kebiao/index.html
       - name: Commit and push
         run: |
