@@ -1,5 +1,8 @@
 name: publish-kebiao
 on:
+  push:
+    paths:
+      - '.github/workflows/publish-kebiao.yml'
   workflow_dispatch:
 
 jobs:
