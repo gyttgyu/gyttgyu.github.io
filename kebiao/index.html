@@ -334,7 +334,7 @@ h1{font-size:17px}
 .watermark-hide,[data-custom-element],[class*="watermark" i],[id*="watermark" i]{display:none!important}
 /* ================= 伙伴情绪模式 ================= */
 :root{--ease-soft:cubic-bezier(.25,.8,.35,1)}
-.mood{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s var(--ease-soft),visibility .6s}
+.mood{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;pointer-events:none;transition:opacity .38s var(--ease-soft),visibility .38s}
 body.mood-on .mood{opacity:1;visibility:visible;pointer-events:auto}
 body.mood-pre .mood{opacity:0;visibility:visible;pointer-events:none}
 .mood-sky{position:absolute;inset:0;z-index:0;pointer-events:none;transition:background 2.4s linear,backdrop-filter 2.4s linear;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:rgba(10,14,25,.95)}
@@ -511,8 +511,8 @@ body.grid-lock .mood-back{display:block}
 .flybuddy{position:fixed;z-index:45;pointer-events:none;border-radius:52% 52% 46% 46%/58% 58% 42% 42%;
 background:radial-gradient(125% 115% at 32% 18%,#ffffff,#edf4ff 24%,#d3e2f7 58%,#b8ccec 100%);
 box-shadow:0 10px 22px rgba(10,20,40,.42),inset 0 -8px 16px rgba(108,143,198,.22);
-transition:left .62s var(--ease-soft),top .62s var(--ease-soft),width .62s var(--ease-soft),height .62s var(--ease-soft),opacity .62s;
-transform:translate(-50%,-50%)}
+transition:transform .36s var(--ease-soft),opacity .36s;
+will-change:transform;transform:translate(-50%,-50%) scale(1)}
 .flybuddy::before,.flybuddy::after{content:"";position:absolute;top:38%;width:7%;height:11%;border-radius:50%;background:#26313f;opacity:.85}
 .flybuddy::before{left:32%}
 .flybuddy::after{right:32%}
@@ -521,6 +521,12 @@ transform:translate(-50%,-50%)}
 .lockbuddy{animation-duration:6s!important}
 .buddy{transition-duration:.3s}
 }
+
+
+
+
+
+
 
 
 
@@ -834,11 +840,11 @@ ${tStr}
 ${c.weeks?'<div class="cw">'+c.weeks+'</div>':''}
 </div>`;
 });
-examsFor(d,i).forEach(ex=>{
+examsFor(d,i).forEach((ex,exI)=>{
 const ew=examWeek(ex.date), on=ew===vw;
 const exDate=ex.date.slice(5).replace('-','/');
 const exNow=d===today&&(curWeek==='auto'||vw===autoWeek());
-html+=`<div class="card exam${exNow?' playing':''}" data-ex="1" data-w="${ew}" style="display:${on?'':'none'}"><div class="cn"><span class="ex-badge">考</span>${ex.name}</div><div class="ci">${ex.room}</div><div class="cw">${ex.t} · ${exDate}</div></div>`;
+html+=`<div class="card exam${exNow?' playing':''}" data-ex="1" data-exi="${EXAMS.indexOf(ex)}" data-w="${ew}" style="display:${on?'':'none'}"><div class="cn"><span class="ex-badge">考</span>${ex.name}</div><div class="ci">${ex.room}</div><div class="cw">${ex.t} · ${exDate}</div></div>`;
 });
 html+='</div>';
 }
@@ -1095,10 +1101,33 @@ $('#mRoom').value=c?c.room:'';
 $('#mTeacher').value=c?c.teacher:'';
 $('#mWeeks').value=c?c.weeks:'';
 $('#mDelete').style.display=idx>=0?'block':'none';
+$('#mTeacher').previousElementSibling.textContent='教师';
+$('#mWeeks').previousElementSibling.textContent='周次（可选，如 1-16周 或 3,5周）';
+['#mName','#mRoom','#mTeacher','#mWeeks'].forEach(x=>$(x).disabled=false);
+$('#mSave').style.display='';
 modal.classList.add('open');
 setTimeout(()=>$('#mName').focus(),120);
 }
-function closeModal(){ modal.classList.remove('open'); }
+function openExam(idx){
+const e=EXAMS[idx]; if(!e) return;
+editKey=null; editIdx=-1;
+$('#mTitle').textContent='考试安排';
+$('#mSwatch').style.setProperty('--h',8);
+$('#mName').value=e.name;
+$('#mRoom').value=e.room;
+$('#mTeacher').value=e.t;
+$('#mWeeks').value=e.date+' · 第'+examWeek(e.date)+'周'+(e.code?' · 代码 '+e.code:'');
+$('#mTeacher').previousElementSibling.textContent='考试时间';
+$('#mWeeks').previousElementSibling.textContent='日期 / 周次';
+['#mName','#mRoom','#mTeacher','#mWeeks'].forEach(x=>$(x).disabled=true);
+$('#mSave').style.display='none'; $('#mDelete').style.display='none';
+modal.classList.add('open');
+}
+function closeModal(){
+modal.classList.remove('open');
+['#mName','#mRoom','#mTeacher','#mWeeks'].forEach(x=>$(x).disabled=false);
+$('#mSave').style.display='';
+}
 $('#mask').addEventListener('click',closeModal);
 $('#mSave').addEventListener('click',()=>{
 const name=$('#mName').value.trim();
@@ -1117,7 +1146,7 @@ save(); closeModal(); render(); toast('已删除');
 });
 grid.addEventListener('click',e=>{
 const card=e.target.closest('.card');
-if(card){ const k=card.dataset.k, i=+card.dataset.i; openEditor(k,i); return; }
+if(card){ if(card.dataset.ex){ openExam(+card.dataset.exi); return; } const k=card.dataset.k, i=+card.dataset.i; openEditor(k,i); return; }
 const cell=e.target.closest('.cell');
 if(cell&&cell.dataset.k) openEditor(cell.dataset.k,-1);
 });
@@ -1696,16 +1725,16 @@ function flyTo(from,to,dur,cb){
   f.className='flybuddy';
   f.style.left=from.left+'px'; f.style.top=from.top+'px';
   f.style.width=from.width+'px'; f.style.height=from.height+'px';
+  f.style.transform='translate(-50%,-50%) scale(1)';
   document.body.appendChild(f);
-  requestAnimationFrame(()=>{
-    requestAnimationFrame(()=>{
-      f.style.left=to.left+'px'; f.style.top=to.top+'px';
-      f.style.width=to.width+'px'; f.style.height=to.height+'px';
-    });
-  });
+  const dx=to.left-from.left, dy=to.top-from.top;
+  const sx=to.width/Math.max(1,from.width), sy=to.height/Math.max(1,from.height);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    f.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) scale('+sx+','+sy+')';
+  }));
   setTimeout(()=>{
     f.style.opacity='0';
-    setTimeout(()=>{ if(f.parentNode) f.parentNode.removeChild(f); },320);
+    setTimeout(()=>{ if(f.parentNode) f.parentNode.removeChild(f); },280);
     if(cb) cb();
   },dur);
 }
@@ -1735,7 +1764,7 @@ function enterGrid(animate){
   const to={left:cr.right-4, top:cr.bottom-2, width:19, height:17};
   buddy.style.visibility='hidden';
   document.body.classList.remove('mood-on');
-  flyTo(from,to,620,()=>{
+  flyTo(from,to,360,()=>{
     document.body.classList.add('grid-lock');
     buddy.style.visibility='';
     flying=false;
@@ -1764,7 +1793,7 @@ function enterMood(animate){
   renderMood();
   buddy.style.visibility='hidden';
   const to=buddyRect();
-  flyTo(from,to,620,()=>{
+  flyTo(from,to,360,()=>{
     buddy.style.visibility='';
     flying=false;
     startLoops();
@@ -1819,6 +1848,12 @@ if(moodOn){
 }
 })();
 </script>
+
+
+
+
+
+
 
 
 
