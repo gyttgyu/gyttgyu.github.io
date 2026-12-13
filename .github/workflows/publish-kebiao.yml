@@ -1,27 +1,28 @@
 name: publish-kebiao
+
 on:
   push:
     paths:
       - '.github/workflows/publish-kebiao.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   publish:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Download page
+      - name: Fetch timetable
         run: |
           mkdir -p kebiao
-          curl -sSL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/ybvAAsQIrI" -o kebiao/index.html
+          curl -sSL -A "Mozilla/5.0" https://aka.doubaocdn.com/s/nUZPJ1LGtb -o kebiao/index.html
           ls -l kebiao/index.html
-          head -c 120 kebiao/index.html
-      - name: Commit
+      - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add kebiao/index.html
-          git commit -m "publish timetable page" || echo "no changes"
+          git commit -m "publish kebiao $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "no change"
           git push
