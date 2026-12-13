@@ -1,0 +1,24 @@
+name: publish-kebiao
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download page
+        run: |
+          mkdir -p kebiao
+          curl -sSL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/ybvAAsQIrI" -o kebiao/index.html
+          ls -l kebiao/index.html
+          head -c 120 kebiao/index.html
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kebiao/index.html
+          git commit -m "publish timetable page" || echo "no changes"
+          git push
