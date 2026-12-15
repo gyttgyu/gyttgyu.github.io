@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="护肤计时">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0c14">
+<link rel="apple-touch-icon" sizes="180x180" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TPFLby8IYoF9vhxbiCLcG5ZHnjg">
+<title>护肤计时</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{overscroll-behavior:none;-webkit-text-size-adjust:100%;}
+  button{touch-action:manipulation;}
+  :root{
+    --accent:#ffb26b;
+    --accent2:#ff7a59;
+    --bg:#0a0c14;
+    --card:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.10);
+    --txt:#f2f4f8;
+    --dim:rgba(242,244,248,.55);
+  }
+  body.night{
+    --accent:#8ab4ff;
+    --accent2:#6c8cff;
+  }
+  html{height:100%;height:-webkit-fill-available;}
+  html,body{height:100%;height:100dvh;max-height:100dvh;overflow:hidden;}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Helvetica Neue",Arial,sans-serif;
+    display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 16px);
+    overflow:hidden;
+    transition:background .5s ease;
+    position:relative;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    overscroll-behavior:none;
+  }
+  @keyframes flashRing{
+    0%{opacity:0;transform:scale(.96);}
+    12%{opacity:.9;}
+    100%{opacity:0;transform:scale(1.06);}
+  }
+  .flashlayer{
+    position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 34%, rgba(255,255,255,.85), rgba(255,255,255,0) 55%);
+  }
+  .flashlayer.on{animation:flashRing .55s ease-out;}
+  @keyframes pulse{
+    0%{transform:scale(1);}
+    35%{transform:scale(1.035);}
+    100%{transform:scale(1);}
+  }
+  .ringbox.pulse{animation:pulse .5s ease-out;}
+  body::before{
+    content:"";
+    position:fixed;left:50%;top:-18%;
+    width:150vw;height:80vh;
+    transform:translateX(-50%);
+    background:radial-gradient(closest-side, var(--accent), transparent 70%);
+    opacity:.20;filter:blur(20px);
+    transition:background .5s ease;
+    pointer-events:none;
+  }
+  .wrap{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;}
+  .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .date{font-size:12px;color:var(--dim);letter-spacing:.5px;}
+  .seg{
+    display:flex;gap:4px;padding:4px;border-radius:14px;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);
+  }
+  .seg button{
+    border:0;background:transparent;color:var(--dim);
+    font-size:14px;font-weight:600;padding:7px 16px;border-radius:10px;
+    font-family:inherit;transition:.25s;
+  }
+  .seg button.on{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#0a0c14;
+  }
+  .ringbox{
+    flex:1 1 auto;min-height:0;
+    position:relative;display:flex;align-items:center;justify-content:center;
+    margin:2px 0;overflow:hidden;
+  }
+  svg.ring{transform:rotate(-90deg);width:240px;height:240px;display:block;flex:0 0 auto;}
+  .ring .track{stroke:rgba(255,255,255,.08);}
+  .ring .bar{
+    stroke:url(#g);
+    stroke-linecap:round;
+    transition:stroke-dashoffset .2s linear;
+  }
+  .centerwrap{position:relative;display:flex;align-items:center;justify-content:center;}
+  .center{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;
+  }
+  .stepno{font-size:12px;letter-spacing:2px;color:var(--dim);margin-bottom:5px;}
+  .time{
+    font-size:52px;font-weight:700;letter-spacing:-2px;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    line-height:1.05;
+  }
+  .stepname{font-size:16px;font-weight:600;margin-top:6px;}
+  .hint{
+    font-size:13px;color:var(--dim);line-height:1.6;
+    text-align:center;padding:0 6px;
+    min-height:40px;display:flex;align-items:center;justify-content:center;
+    margin-top:2px;
+  }
+  .ctrl{display:flex;gap:10px;margin:16px 0 14px;}
+  .btn{
+    flex:1;border:0;border-radius:16px;padding:15px 0;
+    font-size:16px;font-weight:700;font-family:inherit;
+    transition:.2s;
+  }
+  .btn:active{transform:scale(.97);}
+  .primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#0a0c14;
+    box-shadow:0 8px 24px -8px var(--accent);
+  }
+  .ghost{
+    background:rgba(255,255,255,.07);color:var(--txt);
+    border:1px solid var(--line);flex:0 0 96px;font-weight:600;
+  }
+  .steps{
+    flex:0 1 auto;min-height:0;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    display:flex;flex-direction:column;gap:8px;
+    padding-bottom:2px;
+  }
+  .steps.scrollable{
+    mask-image:linear-gradient(to bottom,#000 90%,transparent);
+    -webkit-mask-image:linear-gradient(to bottom,#000 90%,transparent);
+  }
+  .item{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:13px 14px;border-radius:16px;
+    background:var(--card);border:1px solid transparent;
+    transition:.25s;
+  }
+  .item.cur{border-color:var(--accent);background:rgba(255,255,255,.10);}
+  .item.fin{opacity:.42;}
+  .dot{
+    flex:0 0 22px;height:22px;border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.25);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;color:var(--dim);margin-top:1px;
+  }
+  .item.fin .dot{background:var(--accent);border-color:var(--accent);color:#0a0c14;}
+  .item.cur .dot{border-color:var(--accent);color:var(--accent);}
+  .body{flex:1;min-width:0;}
+  .t{font-size:14.5px;font-weight:600;line-height:1.4;}
+  .n{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.5;}
+  .dur{font-size:12px;color:var(--accent);font-weight:700;margin-left:6px;}
+  .foot{
+    font-size:11.5px;color:var(--dim);text-align:center;
+    padding-top:10px;line-height:1.6;flex:0 0 auto;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);
+    transform:translate(-50%,20px);
+    background:rgba(255,255,255,.94);color:#0a0c14;
+    padding:12px 22px;border-radius:20px;
+    font-size:14px;font-weight:700;
+    opacity:0;pointer-events:none;transition:.35s;
+    box-shadow:0 10px 30px -10px rgba(0,0,0,.6);
+    z-index:50;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  @media (max-height: 700px){
+    .hint{font-size:12px;min-height:32px;line-height:1.5;}
+    .ctrl{margin:10px 0 10px;}
+    .btn{padding:12px 0;font-size:15px;}
+    .item{padding:10px 12px;}
+    .foot{font-size:11px;padding-top:6px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="date" id="date"></div>
+    <div class="seg">
+      <button id="btnAm" class="on">早上</button>
+      <button id="btnPm">晚上</button>
+    </div>
+  </div>
+
+  <div class="ringbox">
+    <div class="centerwrap" id="cwrap">
+      <svg class="ring" width="240" height="240" viewBox="0 0 260 260">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--accent)"/>
+            <stop offset="100%" stop-color="var(--accent2)"/>
+          </linearGradient>
+        </defs>
+        <circle class="track" cx="130" cy="130" r="112" fill="none" stroke-width="10"/>
+        <circle class="bar" id="bar" cx="130" cy="130" r="112" fill="none" stroke-width="10"
+                stroke-dasharray="703.7" stroke-dashoffset="0"/>
+      </svg>
+      <div class="center">
+        <div class="stepno" id="stepno">第 1 步 / 4</div>
+        <div class="time" id="time">01:00</div>
+        <div class="stepname" id="stepname">洗脸</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint" id="hint"></div>
+
+  <div class="ctrl">
+    <button class="btn primary" id="mainBtn">开始</button>
+    <button class="btn ghost" id="skipBtn">跳过</button>
+  </div>
+
+  <div class="steps" id="steps"></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="flashlayer" id="flash"></div>
+
+<script>
+var DATA = {
+  am: [
+    { t:"洗脸", d:"温水，轻柔揉 30–60 秒冲净；出油多才用洗面奶", s:60 },
+    { t:"吸干水分，等 1 分钟", d:"毛巾轻按吸干，皮肤微润不滴水再下一步", s:60 },
+    { t:"薄涂保湿乳", d:"均匀抹开，等它吸收", s:120 },
+    { t:"防晒", d:"出门 / 靠窗久坐才涂；阴天也要", s:0 }
+  ],
+  pm: [
+    { t:"洗面奶洗脸", d:"30–60 秒，冲洗干净", s:60 },
+    { t:"等皮肤干爽", d:"等 2 分钟，表面不湿再上乳", s:120 },
+    { t:"保湿乳打底", d:"薄薄一层，缓 3 分钟降低刺激", s:180 },
+    { t:"壬二酸点涂", d:"只点痘痘和红痘印，薄薄一层，过夜不洗；破口别涂", s:0 }
+  ]
+};
+var FOOT = {
+  am: "壬二酸只在晚上用 · 防晒决定痘印会不会变黑",
+  pm: "新手隔天一次，刺痛发红就洗掉停 2–3 天"
+};
+
+var R = 112, C = 2 * Math.PI * R;
+var bar = document.getElementById('bar');
+var elTime = document.getElementById('time');
+var elName = document.getElementById('stepname');
+var elHint = document.getElementById('hint');
+var elNo   = document.getElementById('stepno');
+var elSteps= document.getElementById('steps');
+var elFoot = document.getElementById('foot');
+var mainBtn= document.getElementById('mainBtn');
+var skipBtn= document.getElementById('skipBtn');
+var toastEl= document.getElementById('toast');
+
+var state = { tab:'am', idx:0, left:0, running:false, fin:[], timer:null, endAt:0 };
+
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function fmt(ms){
+  var s = Math.max(0, Math.ceil(ms / 1000));
+  return pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+}
+function curList(){ return DATA[state.tab]; }
+
+function renderSteps(){
+  var list = curList();
+  var html = '';
+  for (var i = 0; i < list.length; i++){
+    var st = list[i];
+    var cls = 'item';
+    if (i === state.idx) cls += ' cur';
+    if (state.fin[i]) cls += ' fin';
+    var showDur = st.s && st.t.indexOf('分') < 0;
+    html += '<div class="' + cls + '">'
+          +   '<div class="dot">' + (state.fin[i] ? '✓' : (i + 1)) + '</div>'
+          +   '<div class="body">'
+          +     '<div class="t"><span>' + st.t + '</span>'
+          +       (showDur ? '<span class="dur">' + Math.round(st.s / 60) + ' 分</span>' : '')
+          +     '</div>'
+          +     '<div class="n"><span>' + st.d + '</span></div>'
+          +   '</div>'
+          + '</div>';
+  }
+  elSteps.innerHTML = html;
+  var curEl = elSteps.children[state.idx];
+  if (curEl && curEl.scrollIntoView){
+    try { curEl.scrollIntoView({ block:'nearest', behavior:'smooth' }); } catch(e){}
+  }
+}
+
+function renderRing(){
+  var list = curList();
+  var st = list[state.idx];
+  var ratio = st.s ? (state.left / (st.s * 1000)) : 1;
+  bar.setAttribute('stroke-dasharray', C.toFixed(1));
+  bar.setAttribute('stroke-dashoffset', (C * (1 - ratio)).toFixed(1));
+  elTime.textContent = st.s ? fmt(state.left) : '手动';
+  elName.textContent = st.t;
+  elHint.textContent = st.d;
+  elNo.textContent = '第 ' + (state.idx + 1) + ' 步 / ' + list.length;
+  var label;
+  if (!st.s) label = state.fin[state.idx] ? '已完成' : '完成';
+  else if (state.running) label = '暂停';
+  else if (state.left > 0 && state.left < st.s * 1000 - 200) label = '继续';
+  else label = '开始';
+  mainBtn.textContent = label;
+}
+
+function render(){
+  document.body.classList.toggle('night', state.tab === 'pm');
+  document.getElementById('btnAm').classList.toggle('on', state.tab === 'am');
+  document.getElementById('btnPm').classList.toggle('on', state.tab === 'pm');
+  elFoot.textContent = FOOT[state.tab];
+  renderRing();
+  renderSteps();
+}
+
+function fitRing(){
+  var rb  = document.querySelector('.ringbox');
+  var cw  = document.getElementById('cwrap');
+  var svg = document.querySelector('svg.ring');
+  if (!rb || !cw || !svg) return;
+  var w = rb.clientWidth, h = rb.clientHeight;
+  var size = Math.min(w, h);
+  if (!size || size < 60) size = 220;
+  size = Math.max(148, Math.min(size, 330));
+  svg.style.width = size + 'px';
+  svg.style.height = size + 'px';
+  cw.style.width = size + 'px';
+  cw.style.height = size + 'px';
+  var t = document.getElementById('time');
+  if (t) t.style.fontSize = Math.round(size * 0.205) + 'px';
+  var sn = document.getElementById('stepname');
+  if (sn) sn.style.fontSize = Math.round(size * 0.063) + 'px';
+  var st = document.getElementById('steps');
+  if (st){
+    var canScroll = st.scrollHeight > st.clientHeight + 2;
+    st.classList.toggle('scrollable', canScroll);
+  }
+}
+window.addEventListener('resize', fitRing);
+window.addEventListener('orientationchange', function(){ setTimeout(fitRing, 260); });
+
+function tick(){
+  var ms = state.endAt - Date.now();
+  state.left = ms > 0 ? ms : 0;
+  renderRing();
+  if (ms <= 0){
+    stopTimer();
+    beep(); buzz(); flash();
+    state.fin[state.idx] = true;
+    goNext(false);
+  }
+}
+function startTimer(){
+  var st = curList()[state.idx];
+  if (!st.s){
+    state.fin[state.idx] = true;
+    showToast('这一步完成 ✓');
+    goNext(true);
+    return;
+  }
+  if (state.left <= 0) state.left = st.s * 1000;
+  state.endAt = Date.now() + state.left;
+  state.running = true;
+  clearInterval(state.timer);
+  state.timer = setInterval(tick, 120);
+  keepAwake(true);
+  render();
+}
+function stopTimer(){
+  state.running = false;
+  clearInterval(state.timer);
+  state.timer = null;
+  keepAwake(false);
+}
+function goNext(auto){
+  stopTimer();
+  var list = curList();
+  if (state.idx < list.length - 1){
+    state.idx++;
+    state.left = list[state.idx].s * 1000;
+    render();
+    if (auto) setTimeout(function(){ if (!state.running) startTimer(); }, 700);
+    else showToast('完成 ✓ 准备好了再点「开始」');
+  } else {
+    state.left = 0;
+    render();
+    showToast('整套完成，收工 🎉');
+    confettiish();
+  }
+}
+
+var wakeLock = null;
+function keepAwake(on){
+  try{
+    if (on){
+      if (!wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible'){
+        navigator.wakeLock.request('screen').then(function(l){
+          wakeLock = l;
+          l.addEventListener('release', function(){ wakeLock = null; });
+        }).catch(function(){});
+      }
+    } else if (wakeLock){
+      try { wakeLock.release(); } catch(e){}
+      wakeLock = null;
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'visible' && state.running) keepAwake(true);
+});
+
+function flash(){
+  var f = document.getElementById('flash');
+  var rb = document.querySelector('.ringbox');
+  f.classList.remove('on');
+  rb.classList.remove('pulse');
+  void f.offsetWidth;
+  f.classList.add('on');
+  rb.classList.add('pulse');
+  setTimeout(function(){
+    f.classList.remove('on');
+    rb.classList.remove('pulse');
+  }, 620);
+}
+
+var actx = null;
+function beep(){
+  try{
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    var t0 = actx.currentTime;
+    for (var i = 0; i < 2; i++){
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.value = i ? 1180 : 880;
+      var t = t0 + i * 0.16;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + 0.16);
+    }
+  }catch(e){}
+}
+function buzz(){
+  try{ if (navigator.vibrate) navigator.vibrate([80, 60, 80]); }catch(e){}
+}
+function confettiish(){ buzz(); }
+
+var toastTimer = null;
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1600);
+}
+
+mainBtn.addEventListener('click', function(){
+  if (state.running){ stopTimer(); render(); }
+  else startTimer();
+});
+
+skipBtn.addEventListener('click', function(){
+  var list = curList();
+  if (state.idx < list.length - 1){
+    state.fin[state.idx] = true;
+    stopTimer();
+    state.idx++;
+    state.left = list[state.idx].s * 1000;
+    render();
+  } else {
+    state.fin[state.idx] = true;
+    stopTimer();
+    render();
+  }
+});
+
+function switchTab(tab){
+  if (state.tab === tab) return;
+  stopTimer();
+  state.tab = tab;
+  state.idx = 0;
+  state.fin = [];
+  state.left = curList()[0].s * 1000;
+  render();
+}
+document.getElementById('btnAm').addEventListener('click', function(){ switchTab('am'); });
+document.getElementById('btnPm').addEventListener('click', function(){ switchTab('pm'); });
+
+(function init(){
+  var d = new Date();
+  var wk = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  document.getElementById('date').textContent = (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · ' + wk;
+  state.tab = d.getHours() >= 18 || d.getHours() < 5 ? 'pm' : 'am';
+  state.left = curList()[0].s * 1000;
+  render();
+  fitRing();
+  setTimeout(fitRing, 120);
+})();
+</script>
+</body>
+</html>
