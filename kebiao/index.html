@@ -747,6 +747,7 @@ const WEEK1_MON=new Date(2026,8,7); /* 开学日：8/31周一 */
 const EXAMS=[
  {name:'马克思主义基本原理',code:'29110240',room:'崇仁楼218',date:'2026-11-29',day:6,slot:0,t:'08:30~09:40'},
  {name:'机械设计基础',code:'05123030',room:'公共楼112',date:'2026-12-16',day:2,slot:3,t:'16:00~17:40'},
+ {name:'工程力学',code:'03125010',room:'公共楼211',date:'2027-01-08',day:4,slot:1,t:'10:00~11:40'},
  {name:'畅谈中国A',code:'06110291',room:'公共楼501',date:'2027-01-13',day:2,slot:1,t:'10:00~11:40'},
  {name:'线性代数',code:'11110040',room:'公共楼406',date:'2027-01-13',day:2,slot:2,t:'14:00~15:40'}
 ];
@@ -843,7 +844,7 @@ ${c.weeks?'<div class="cw">'+c.weeks+'</div>':''}
 </div>`;
 });
 examsFor(d,i).forEach((ex,exI)=>{
-const ew=examWeek(ex.date), on=ew===vw;
+const ew=examWeek(ex.date), on=Number(ew)===Number(vw);
 const exDate=ex.date.slice(5).replace('-','/');
 const exNow=d===today&&(curWeek==='auto'||vw===autoWeek());
 html+=`<div class="card exam${exNow?' playing':''}" data-ex="1" data-exi="${EXAMS.indexOf(ex)}" data-w="${ew}" style="display:${on?'':'none'}"><div class="cn"><span class="ex-badge">考</span>${ex.name}</div><div class="ci">${ex.room}</div><div class="cw">${ex.t} · ${exDate}</div></div>`;
